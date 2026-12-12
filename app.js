@@ -114,7 +114,7 @@ copy.addEventListener("click",async()=>{
   const address=copy.previousElementSibling;
   try {
     await navigator.clipboard.writeText(address.textContent);
-    label.textContent=pt?"Copiado!":"Copied!";
+    label.textContent=pt?"Copiado":"Copied";
   } catch {
     const range=document.createRange();
     range.selectNodeContents(address);
