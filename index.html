@@ -16,10 +16,12 @@
 <body id="top">
 <header class="wrap">
  <a class="brand" href="#top" aria-label="ALXBR">ALX<span>BR</span></a>
- <nav id="nav"><a href="#services">Services</a><a href="#about">About me</a><a href="#faq">FAQ</a></nav>
+ <nav id="nav"><a href="#services">Services</a>
+ <button data-open="about" aria-haspopup="dialog">Who I am</button>
+ <button data-open="faq" aria-haspopup="dialog">FAQ</button></nav>
  <div class="tools">
  <div class="language"><a href="./" lang="en" aria-label="English" aria-current="page">EN</a><span>/</span><a href="pt.html" lang="pt-BR" aria-label="Português" aria-current="false">PT</a></div>
- <button type="button" class="btn mini" data-open="contact"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Let’s talk</button>
+ <button type="button" class="btn mini" data-open="contact" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Let’s talk</button>
  <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
  </div>
@@ -30,39 +32,82 @@
  <div class="eyebrow"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.8"/></svg> Denver, CO <b>·</b> In person & online</div>
  <h1>Custom websites.<br><span>Practical AI.</span></h1>
- <p>I’m Alexandre Ribeiro. I build websites for small businesses and teach you how to use AI in your daily work.</p>
- <div class="actions">
-  <button type="button" class="btn" data-open="web">Plan a website</button>
-  <button type="button" class="btn light" data-open="coaching">Explore AI coaching</button>
- </div>
- </div>
- </div>
+ </div></div></section>
+<section class="services wrap" id="services" aria-label="Services">
+<h2 class="service-title web">
+ <button class="service" id="web-button" aria-expanded="false" aria-controls="web" aria-labelledby="web-title" aria-describedby="web-desc">
+   <span class="title-line"><svg viewBox="0 0 40 40" class="service-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="36" height="30" rx="3"/><path d="M2 13h36M7 9h.1m4 0h.1m4 0h.1M8 19h10v10H8zM23 20h9m-9 5h9m-9 4h5"/></svg><span id="web-title">Website design</span><span class="expand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span></span>
+   <span class="desc" id="web-desc">A custom website you can update with AI. Prefer to leave it to me? Just send an email.</span>
+ </button></h2>
+<section class="panel" id="web" aria-labelledby="web-title" hidden>
+ <h3>You focus on <em>growing your business.</em></h3>
+ <p class="lead">I handle the technical work, from setting up your web address to getting your site online. We’ll design it around what your customers need, with a clear way to book a visit, request a quote or reach you from their phone. After launch, you decide how to keep it current.</p>
+ <div class="choices" role="group" aria-label="Choose a topic"><button aria-controls="self" aria-pressed="true" data-choose>Update it with AI</button>
+<button aria-controls="managed" aria-pressed="false" data-choose>Monthly support</button>
+</div>
+ <section class="option" id="self" >
+    <div class="copy"><h4>Want a change? Just tell your AI.</h4><p>You get full control of your site. I help you connect a compatible AI assistant and walk you through your first edit. Describe what you want in your own words. The AI prepares the change, you review it and publish when ready. No monthly maintenance plan required.</p><button class="btn" data-open="contact" data-topic="web" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Request a website quote</button></div>
+    <aside class="example"><div class="label">Example website edit</div>
+  <blockquote>“We’re open Saturdays now, from 9 to 2. Update the hours on the site.”</blockquote>
+  <ul><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Saturday hours in the preview<span class="change"><del>Closed</del> <strong>9 AM – 2 PM</strong></span></span></li></ul></aside>
+   </section>
+<section class="option" id="managed" hidden>
+    <div class="copy"><h4>Send an email. I’ll take it from there.</h4><p>Send me new prices, photos or a seasonal offer. I’ll make the edits and handle publication. We agree on the monthly fee, turnaround and what’s included before you sign up.</p><button class="btn" data-open="contact" data-topic="support" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Ask about monthly support</button></div>
+    <aside class="example"><div class="label">Example email request</div>
+  <blockquote>“I’m attaching photos of our new space. Can you replace the old ones and add directions?”</blockquote>
+  <ul><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>I send you a preview to check.</span></li><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>You approve it. I publish the update.</span></li></ul></aside>
+   </section>
 </section>
-<section class="cards wrap" id="services" aria-label="Services">
-<article class="web"><h2><svg viewBox="0 0 40 40" class="service-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="36" height="30" rx="3"/><path d="M2 13h36M7 9h.1m4 0h.1m4 0h.1M14 20l-5 4 5 4m12-8 5 4-5 4m-4-10-4 12"/></svg>Website design</h2>
-<p>After launch, update your site with your own AI assistant or choose monthly support and email me your changes.</p>
-<button class="more" data-open="web">Compare options<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 4v16M4 12h16"/></svg></button></article>
-<article class="coaching"><h2><svg viewBox="0 0 40 40" class="service-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 6 12v16l14 8 14-8V12zM6 12l14 8 14-8M20 20v16m0-32v16L6 28m14-8 14 8"/><g fill="var(--card)"><circle cx="20" cy="4" r="3.15"/><circle cx="6" cy="12" r="3.15"/><circle cx="6" cy="28" r="3.15"/><circle cx="20" cy="36" r="3.15"/><circle cx="34" cy="28" r="3.15"/><circle cx="34" cy="12" r="3.15"/><circle cx="20" cy="20" r="3.15"/></g></svg>1:1 AI coaching</h2>
-<p>Learn to draft emails, organize meetings or plan your week using your own tools, in person around Denver or over Zoom.</p>
-<button class="more" data-open="coaching">Explore lessons<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 4v16M4 12h16"/></svg></button></article></section>
-<section class="about wrap" id="about">
- <div class="portrait"><img src="assets/profile.jpg" loading="lazy" alt="Alexandre Baldini Ribeiro" width="903" height="975"></div>
- <div>
-<div class="eyebrow">About me</div>
- <h2>Alexandre <em>Ribeiro</em></h2>
+<h2 class="service-title coaching">
+ <button class="service" id="coaching-button" aria-expanded="false" aria-controls="coaching" aria-labelledby="coaching-title" aria-describedby="coaching-desc">
+   <span class="title-line"><svg viewBox="0 0 40 40" class="service-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 6 12v16l14 8 14-8V12zM6 12l14 8 14-8M20 20v16m0-32v16L6 28m14-8 14 8"/><g fill="var(--card)"><circle cx="20" cy="4" r="3.15"/><circle cx="6" cy="12" r="3.15"/><circle cx="6" cy="28" r="3.15"/><circle cx="20" cy="36" r="3.15"/><circle cx="34" cy="28" r="3.15"/><circle cx="34" cy="12" r="3.15"/><circle cx="20" cy="20" r="3.15"/></g></svg><span id="coaching-title">1:1 AI coaching</span><span class="expand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span></span>
+   <span class="desc" id="coaching-desc">Learn to use AI for everyday tasks and set up agents that manage your inbox and calendar.</span>
+ </button></h2>
+<section class="panel" id="coaching" aria-labelledby="coaching-title" hidden>
+ <h3>Start the day <em>with a plan.</em></h3>
+ <p class="lead">Bring a task you’d like to spend less time on. We’ll work through it on your computer, at your pace, in English or Portuguese. Meet me in the Denver area or join by Zoom.</p>
+ <div class="choices" role="group" aria-label="Choose a topic"><button aria-controls="agents" aria-pressed="true" data-choose>24/7 AI agents</button>
+<button aria-controls="everyday" aria-pressed="false" data-choose>Everyday AI</button>
+</div>
+ <section class="option" id="agents" >
+    <div class="copy"><h4>An assistant that works while you sleep</h4><p>I’ll teach you to set up an AI agent that can work around the clock. With your permission, it can read incoming email, add confirmed appointments to your calendar and send a morning briefing. You decide what it can access and which actions need your approval.</p><button class="btn" data-open="contact" data-topic="agents" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Plan an automation lesson</button></div>
+    <aside class="example"><div class="label">Example • Your 7 AM briefing</div>
+  
+  <ul><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>A client confirmed the 9 AM call. I added it to your calendar.</span></li><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Two new quote requests came in overnight. Draft replies are ready for your review.</span></li><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Your 2 PM appointment overlaps with a delivery. Would you like to reschedule?</span></li></ul></aside>
+   </section>
+<section class="option" id="everyday" hidden>
+    <div class="copy"><h4>Get through the work that piles up.</h4><p>Practice writing replies in your own voice, turning meeting notes into next steps or planning a busy week. We’ll check the results together and save a set of instructions you can use again on your own.</p><button class="btn" data-open="contact" data-topic="coaching" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Ask about a session</button></div>
+    <aside class="example"><div class="label">Example lesson • Client follow-up</div>
+  <blockquote>“Turn my notes into a short email. List the deadlines and flag anything I need to confirm.”</blockquote>
+  <ul><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Check the draft against your notes.</span></li><li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Save the instructions for your next meeting.</span></li></ul></aside>
+   </section>
+</section>
+</section>
+<section class="contact wrap" id="get-in-touch">
+<h2>Let’s <em>talk.</em></h2>
+<a href="mailto:contato@alxbr.com">contato@alxbr.com</a>
+<button class="btn" data-open="contact" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Get in touch</button>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#top" aria-label="ALXBR">ALX<span>BR</span></a><span>© 2026 Alexandre Ribeiro</span></footer>
+<dialog id="about" aria-labelledby="about-heading">
+ <div class="sheet"><button class="close" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/></svg></button>
+ <h2 id="about-heading">Who I am</h2>
+ <div class="profile"><img src="assets/profile.jpg" loading="lazy" alt="Alexandre Ribeiro" width="903" height="975"><h3>Alexandre <em>Ribeiro</em></h3></div>
  <p>I started fixing computers in Brazil in 1998. After running businesses of my own, I know how frustrating it is to wait on someone else for a small change, like updating your hours online.</p>
  <p>Now I’m based in Denver. Whether we’re building a website or practicing with AI, I’ll show you how things work and let you decide how much you want to handle yourself.</p>
- <button class="more" data-open="contact"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Let’s talk</button></div>
-</section>
-<section id="faq" class="faq wrap">
-<h2>Common <em>questions.</em></h2>
-<div>
+ <button class="btn" data-open="contact" data-topic="other" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Let’s talk</button>
+ </div></dialog>
+<dialog id="faq" aria-labelledby="faq-heading">
+ <div class="sheet"><button class="close" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/></svg></button>
+ <h2 id="faq-heading">Common <em>questions</em></h2>
+ <div>
 <details>
 <summary>Can I update the website myself?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 4v16M4 12h16"/></svg></summary>
-<p>Yes. I can hand over the site files through GitHub and walk you through a real edit. With a compatible AI tool connected to the project, you can request changes in plain language, review a preview and publish when you’re ready.</p></details>
+<p>Yes. I set up a compatible AI assistant with you and show you how to request an edit, check the result and publish it. You keep control of your site without a monthly maintenance plan.</p></details>
 <details>
 <summary>What if I’d rather email you my changes?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 4v16M4 12h16"/></svg></summary>
@@ -70,7 +115,7 @@
 <details>
 <summary>Do I need a paid AI subscription?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 4v16M4 12h16"/></svg></summary>
-<p>You can start a lesson with a free account. For website edits, the tool needs to support GitHub access and editing. We’ll check what your current plan allows before you spend anything.</p></details>
+<p>We can start a lesson with a free account. Some tools charge for website editing or ongoing automations. I’ll check what your current plan includes and explain any extra costs before you commit.</p></details>
 <details>
 <summary>Can we meet in person?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 4v16M4 12h16"/></svg></summary>
@@ -78,52 +123,8 @@
 <details>
 <summary>How much does it cost?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 4v16M4 12h16"/></svg></summary>
-<p>Email me what you’d like to build or learn. I’ll quote the project or session and list any separate costs, like a domain renewal or optional monthly updates.</p></details></div></section>
-<section class="contact wrap" id="get-in-touch">
-<h2>Tell me about <em>your project.</em></h2>
- <button type="button" class="btn " data-open="contact"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Let’s talk</button><a href="mailto:contato@alxbr.com">contato@alxbr.com</a></section>
-</main>
-<footer class="wrap"><a class="brand" href="#top" aria-label="ALXBR">ALX<span>BR</span></a><span>© 2026 Alexandre Ribeiro</span><a href="https://github.com/Alxbr75">GitHub</a></footer>
-<dialog id="web" aria-labelledby="web-heading">
-<div class="sheet">
-<button class="close" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-<path d="m5 5 14 14M5 19 19 5"/></svg></button>
-<h2 id="web-heading">Custom websites</h2>
-<p>We start with your customers and what you want them to do. I design the site, help register or connect your domain and set up publishing from GitHub to Cloudflare Pages. You review the site before it goes live.</p>
-<h3>Who handles future updates?</h3>
-<div class="choices">
-<button aria-pressed="true" aria-controls="web-0" data-choose>Self-managed</button>
-<button aria-pressed="false" aria-controls="web-1" data-choose>Monthly support</button></div>
-<div id="web-0" class="option" >
-<h3>Manage your own site.</h3>
-<p>I transfer the project to your GitHub account and help connect a compatible AI assistant. We practice one change together, from a request like “Add Saturday hours, 9 to 2” to reviewing the preview and publishing it.</p></div>
-<div id="web-1" class="option" hidden>
-<h3>Send me an email.</h3>
-<p>You send your new hours, photos or service details. I make the edits, share a preview and publish once you approve. We agree on the monthly fee and what it covers up front.</p></div>
-<button type="button" class="btn " data-open="contact"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/>
-<path d="m3.5 6 8.5 7 8.5-7"/></svg>Request a quote</button></div></dialog>
-<dialog id="coaching" aria-labelledby="coaching-heading">
-<div class="sheet">
-<button class="close" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-<path d="m5 5 14 14M5 19 19 5"/></svg></button>
-<h2 id="coaching-heading">1:1 AI coaching</h2>
-<p>We work on your computer, at your pace, in English or Portuguese. Bring your own task or pick one of these examples. We’ll practice until you can repeat the steps on your own.</p>
-<div class="choices">
-<button aria-pressed="true" aria-controls="ai-0" data-choose>Email</button>
-<button aria-pressed="false" aria-controls="ai-1" data-choose>Meetings</button>
-<button aria-pressed="false" aria-controls="ai-2" data-choose>Planning</button></div>
-<div id="ai-0" class="option" >
-<h3>Reply to a customer</h3>
-<p>We’ll turn a few notes into a clear reply in your voice, check names and commitments, and save a prompt you can reuse next time.</p></div>
-<div id="ai-1" class="option" hidden>
-<h3>Turn notes into a plan</h3>
-<p>We’ll organize sample meeting notes by decision, owner and deadline. You’ll learn to spot where AI filled in a gap instead of flagging it.</p></div>
-<div id="ai-2" class="option" hidden>
-<h3>Organize a busy week</h3>
-<p>Start with a messy list of errands and appointments. We’ll build a realistic schedule, check for conflicts and adapt it when plans change.</p></div>
-<p>In person around Denver or via Zoom. Screen sharing is optional.</p>
-<button type="button" class="btn " data-open="contact"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/>
-<path d="m3.5 6 8.5 7 8.5-7"/></svg>Ask about a session</button></div></dialog>
+<p>Email me what you’d like to build or learn. I’ll quote the project or session and list any separate costs, like a domain renewal or optional monthly updates.</p></details></div><button class="btn" data-open="contact" data-topic="other" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Let’s talk</button>
+ </div></dialog>
 <dialog id="contact" aria-labelledby="contact-heading">
 <div class="sheet">
 <button class="close" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -135,6 +136,7 @@
 <option value="web">Custom websites</option>
 <option value="support">Monthly website support</option>
 <option value="coaching">1:1 AI coaching</option>
+<option value="agents">AI agents & automation</option>
 <option value="other">Something else</option></select>
  <a class="btn" id="draft" href="mailto:contato@alxbr.com"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/>
 <path d="m3.5 6 8.5 7 8.5-7"/></svg>Open email app</a>
