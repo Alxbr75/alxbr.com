@@ -144,20 +144,63 @@
  </div></dialog>
 <dialog id="contact" aria-labelledby="contact-heading">
 <div class="sheet">
-<button class="close" aria-label="Fechar" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<button class="close" type="button" aria-label="Fechar" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="m5 5 14 14M5 19 19 5"/></svg></button>
 <h2 id="contact-heading">Vamos conversar</h2>
-<p>Escolha o assunto para abrir um rascunho no seu aplicativo de e-mail. Você pode editar antes de enviar.</p>
- <label for="topic">Tenho interesse em</label>
- <select id="topic">
-<option value="web">Sites sob medida</option>
-<option value="support">Manutenção mensal do site</option>
-<option value="coaching">Aulas individuais de IA</option>
-<option value="agents">Agentes de IA e automação</option>
-<option value="other">Outro assunto</option></select>
- <a class="btn" id="draft" href="mailto:contato@alxbr.com"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/>
-<path d="m3.5 6 8.5 7 8.5-7"/></svg>Abrir e-mail</a>
- <div class="address"><a href="mailto:contato@alxbr.com">contato@alxbr.com</a>
-<button id="copy" aria-live="polite"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/>
+<form id="contact-form" class="cform" novalidate data-endpoint="https://api.alxbr.com/contact" data-turnstile-sitekey="0x4AAAAAAGtlvCaPRH5InZgK">
+  <div class="field">
+    <label for="topic">Tenho interesse em</label>
+    <select id="topic" name="topic">
+      <option value="web">Criação de site</option>
+      <option value="support">Manutenção mensal do site</option>
+      <option value="coaching">Aulas individuais de IA</option>
+      <option value="agents">Agentes de IA e automação</option>
+      <option value="other">Outro assunto</option>
+    </select>
+  </div>
+  <div class="field" id="quick-wrap" hidden>
+    <span class="field-hint">Opção rápida (opcional)</span>
+    <div class="quick-chips" id="quick-chips" role="group" aria-label="Opções rápidas"></div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="cf-name">Nome *</label>
+      <input id="cf-name" name="name" type="text" required maxlength="120" autocomplete="name" placeholder="Seu nome">
+    </div>
+    <div class="field">
+      <label for="cf-email">E-mail *</label>
+      <input id="cf-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com">
+    </div>
+  </div>
+  <div class="field">
+    <label for="cf-message" id="cf-message-label">O que você gostaria que seus clientes conseguissem fazer pelo site? *</label>
+    <textarea id="cf-message" name="message" rows="4" required maxlength="5000" placeholder="Conte um pouco sobre o que você precisa..."></textarea>
+  </div>
+  <div class="field">
+    <div class="attach-head">
+      <label for="cf-files">Anexos (opcional)</label>
+      <label class="attach-btn" for="cf-files">Adicionar arquivos</label>
+      <input id="cf-files" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>
+    </div>
+    <p class="field-hint">Até 3 arquivos (PDF, JPG ou PNG · 10 MB no total). Evite enviar documentos sensíveis.</p>
+    <ul class="file-list" id="cf-file-list" hidden></ul>
+  </div>
+  <div class="ts-wrap" id="cf-turnstile"></div>
+  <div class="form-status" id="cf-status" role="alert" aria-live="polite" hidden></div>
+  <div class="form-actions">
+    <button type="submit" class="btn" id="cf-submit">Enviar mensagem</button>
+    <a class="fallback-link" id="draft" href="mailto:contato@alxbr.com">Ou abrir aplicativo de e-mail</a>
+  </div>
+</form>
+<div class="confirm-box" id="cf-confirm" hidden>
+  <p class="confirm-ref" id="cf-confirm-ref"></p>
+  <p id="cf-confirm-text"></p>
+  <div class="form-actions">
+    <button type="button" class="btn" data-close-confirm>Concluir</button>
+    <button type="button" class="fallback-link" id="cf-new">Enviar outra mensagem</button>
+  </div>
+</div>
+<div class="address"><a href="mailto:contato@alxbr.com">contato@alxbr.com</a>
+<button id="copy" type="button" aria-live="polite"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/>
 <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg><span>Copiar</span></button></div></div></dialog>
 </body></html>
