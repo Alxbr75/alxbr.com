@@ -1,1123 +1,206 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <title>Alxbr — Builder, Developer, Entrepreneur</title>
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-
-  <style>
-    /* ═══════════════════════════════════════════
-       RESET & VARIABLES
-       ═══════════════════════════════════════════ */
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --void: #08090C;
-      --smoke: #1A1B21;
-      --ash: #2A2B33;
-      --stone: #c0c2cc;
-      --bone: #F0ECE6;
-      --cream: #FFFFFF;
-      --violet: #7B4FE0;
-      --violet-bright: #9B6BE0;
-      --violet-dim: rgba(123, 79, 224, 0.15);
-      --ember: #E8A87C;
-      --ember-dim: rgba(232, 168, 124, 0.12);
-      --rose: #C45E88;
-      --rose-dim: rgba(196, 94, 136, 0.12);
-      --pastel-blue: #A8C4E0;
-      --pastel-violet: #C4B0E8;
-
-      --font-display: 'Instrument Serif', Georgia, serif;
-      --font-body: 'DM Sans', system-ui, sans-serif;
-      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-
-      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-      --card-bg: rgba(255, 255, 255, 0.06);
-      --card-border: rgba(255, 255, 255, 0.10);
-      --card-radius: 1.5rem;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      font-size: 16px;
-    }
-
-    body {
-      font-family: var(--font-body);
-      background: linear-gradient(
-        168deg,
-        #0a0014 0%,
-        #10002b 8%,
-        #1a0044 18%,
-        #2d1b69 30%,
-        #4a2c8a 42%,
-        #6b3fd4 52%,
-        #8b5ce0 60%,
-        #a87cd4 68%,
-        #c49bcc 76%,
-        #dbb8c0 84%,
-        #f0d4b8 92%,
-        #faf3ec 100%
-      );
-      background-attachment: scroll;
-      min-height: 100vh;
-      color: var(--cream);
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
-
-    /* Grain overlay for texture */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      pointer-events: none;
-      opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-      background-repeat: repeat;
-      background-size: 256px 256px;
-    }
-
-    ::selection {
-      background: var(--violet);
-      color: var(--cream);
-    }
-
-    /* ═══════════════════════════════════════════
-       UTILITIES
-       ═══════════════════════════════════════════ */
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
-
-    .container--narrow {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
-
-    /* Scroll-triggered reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(40px);
-      transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.3s; }
-    .reveal-delay-4 { transition-delay: 0.4s; }
-
-    /* Card surface */
-    .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px) saturate(1.4);
-      -webkit-backdrop-filter: blur(24px) saturate(1.4);
-      border: 1px solid var(--card-border);
-      border-radius: var(--card-radius);
-    }
-
-    /* Legacy surface */
-    .surface {
-      background: rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(16px) saturate(1.2);
-      -webkit-backdrop-filter: blur(16px) saturate(1.2);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: var(--card-radius);
-    }
-
-    /* ═══════════════════════════════════════════
-       NAVIGATION
-       ═══════════════════════════════════════════ */
-    nav {
-      position: fixed;
-      top: 0;
-      width: 100%;
-      z-index: 1000;
-      padding: 0.75rem 0;
-      transition: background 0.4s ease, padding 0.4s ease;
-    }
-
-    nav.scrolled {
-      background: rgba(10, 0, 20, 0.92);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      padding: 0.5rem 0;
-    }
-
-    nav .container {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      text-decoration: none;
-    }
-
-    .logo img {
-      height: 36px;
-      width: auto;
-      display: block;
-    }
-
-    .logo-text {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--cream);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 0.25rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      color: rgba(255, 255, 255, 0.6);
-      text-decoration: none;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 400;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 0.5rem 1rem;
-      border-radius: 0.5rem;
-      transition: color 0.3s ease, background 0.3s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--cream);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    /* ═══════════════════════════════════════════
-       HERO — Prominent "A" logo + ALXBR branding
-       ═══════════════════════════════════════════ */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8rem 0 6rem;
-      position: relative;
-      text-align: center;
-    }
-
-    .hero-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2rem;
-      max-width: 800px;
-    }
-
-    /* Large stylized "A" graphic */
-    .hero-logo-graphic {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
-    }
-
-    .hero-logo-graphic::before {
-      content: '';
-      position: absolute;
-      inset: -30px;
-      background: radial-gradient(circle, rgba(123, 79, 224, 0.35) 0%, rgba(107, 63, 212, 0.15) 40%, transparent 70%);
-      border-radius: 50%;
-      animation: logo-glow 4s ease-in-out infinite alternate;
-    }
-
-    @keyframes logo-glow {
-      0% { opacity: 0.7; transform: scale(1); }
-      100% { opacity: 1; transform: scale(1.08); }
-    }
-
-    .hero-logo-graphic .logo-a {
-      font-family: var(--font-display);
-      font-size: 11rem;
-      font-weight: 400;
-      background: linear-gradient(135deg, #7B4FE0 0%, #9B6BE0 30%, #C4B0E8 60%, #ffffff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      position: relative;
-      z-index: 1;
-      filter: drop-shadow(0 0 40px rgba(123, 79, 224, 0.4));
-      line-height: 1;
-    }
-
-    .hero-wordmark {
-      font-family: var(--font-mono);
-      font-size: 1.8rem;
-      font-weight: 600;
-      letter-spacing: 0.35em;
-      text-transform: uppercase;
-      color: var(--cream);
-      margin-bottom: 0.5rem;
-    }
-
-    .hero-label {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 400;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.9);
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .hero-label::before,
-    .hero-label::after {
-      content: '';
-      display: block;
-      width: 2rem;
-      height: 1px;
-      background: var(--pastel-violet);
-      opacity: 0.5;
-    }
-
-    .hero h1 {
-      font-family: var(--font-display);
-      font-size: clamp(3rem, 8vw, 5.5rem);
-      line-height: 1.08;
-      font-weight: 400;
-      color: var(--cream);
-      letter-spacing: -0.02em;
-    }
-
-    .hero h1 em {
-      font-style: italic;
-      background: linear-gradient(135deg, var(--violet-bright) 0%, var(--ember) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .hero-body {
-      font-size: 1.1rem;
-      color: var(--pastel-blue);
-      max-width: 540px;
-      line-height: 1.75;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      flex-wrap: wrap;
-      padding-top: 0.5rem;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      text-decoration: none;
-      padding: 1rem 2rem;
-      border-radius: 0.75rem;
-      border: none;
-      cursor: pointer;
-      transition: all 0.4s var(--ease-out-expo);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn--primary {
-      background: var(--violet);
-      color: var(--cream);
-    }
-
-    .btn--primary:hover {
-      background: #8B5FEA;
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(123, 79, 224, 0.4);
-    }
-
-    .btn--ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-
-    .btn--ghost:hover {
-      border-color: rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.12);
-      transform: translateY(-2px);
-    }
-
-    /* ═══════════════════════════════════════════
-       SECTION LABELS & HEADINGS
-       ═══════════════════════════════════════════ */
-    .section-label {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .section-label::before {
-      content: '';
-      display: block;
-      width: 1.5rem;
-      height: 1px;
-      background: var(--pastel-violet);
-    }
-
-    .section-heading {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 400;
-      color: var(--cream);
-      line-height: 1.15;
-      margin-bottom: 3.5rem;
-      letter-spacing: -0.01em;
-    }
-
-    /* ═══════════════════════════════════════════
-       VALUE PROPS — Card-based layout
-       ═══════════════════════════════════════════ */
-    .value-props {
-      padding: 5rem 0 6rem;
-    }
-
-    .props-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.25rem;
-    }
-
-    .prop-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--card-radius);
-      padding: 2.5rem 2rem;
-      transition: all 0.5s var(--ease-out-expo);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .prop-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--violet), var(--violet-bright));
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-
-    .prop-card:hover {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-4px);
-    }
-
-    .prop-card:hover::before {
-      opacity: 1;
-    }
-
-    .prop-number {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: rgba(255, 255, 255, 0.9);
-      letter-spacing: 0.1em;
-      margin-bottom: 1.5rem;
-      opacity: 0.6;
-    }
-
-    .prop-card h3 {
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      font-weight: 400;
-      color: var(--cream);
-      margin-bottom: 0.75rem;
-    }
-
-    .prop-card p {
-      color: rgba(255, 255, 255, 0.75);
-      font-size: 0.9rem;
-      line-height: 1.65;
-    }
-
-    /* ═══════════════════════════════════════════
-       ABOUT — Card-styled with white text
-       ═══════════════════════════════════════════ */
-    .about {
-      padding: 6rem 0;
-    }
-
-    .about-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px) saturate(1.4);
-      -webkit-backdrop-filter: blur(24px) saturate(1.4);
-      border: 1px solid var(--card-border);
-      border-radius: var(--card-radius);
-      padding: 3.5rem;
-    }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 3.5rem;
-      align-items: start;
-    }
-
-    .about-sidebar {
-      position: sticky;
-      top: 6rem;
-    }
-
-    .about-photo {
-      width: 100%;
-      aspect-ratio: 1;
-      border-radius: 1.25rem;
-      object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.12);
-      margin-bottom: 1.5rem;
-      filter: grayscale(0.15) contrast(1.05);
-      transition: filter 0.5s ease;
-    }
-
-    .about-photo:hover {
-      filter: grayscale(0) contrast(1);
-    }
-
-    .about-name {
-      font-family: var(--font-display);
-      font-size: 1.5rem;
-      color: var(--cream);
-      margin-bottom: 0.25rem;
-    }
-
-    .about-role {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.9);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .about-location {
-      font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.75);
-      margin-top: 0.5rem;
-    }
-
-    .about-content h3 {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.9);
-      margin: 2.5rem 0 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .about-content h3:first-child {
-      margin-top: 0;
-    }
-
-    .about-content p {
-      color: rgba(255, 255, 255, 0.75);
-      font-size: 1rem;
-      line-height: 1.8;
-      margin-bottom: 1rem;
-    }
-
-    .skills-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .skill-tag {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 0.4rem 0.85rem;
-      border-radius: 0.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--cream);
-      background: rgba(255, 255, 255, 0.06);
-      transition: all 0.3s ease;
-    }
-
-    .skill-tag:hover {
-      border-color: var(--violet);
-      color: var(--violet-bright);
-      background: var(--violet-dim);
-    }
-
-    .skill-tag:nth-child(even):hover {
-      border-color: var(--ember);
-      color: var(--ember);
-      background: var(--ember-dim);
-    }
-
-    /* ═══════════════════════════════════════════
-       PROJECTS — Card-based
-       ═══════════════════════════════════════════ */
-    .projects {
-      padding: 6rem 0;
-    }
-
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .project-card {
-      border-radius: var(--card-radius);
-      overflow: hidden;
-      transition: all 0.5s var(--ease-out-expo);
-      border: 1px solid var(--card-border);
-      background: var(--card-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-    }
-
-    .project-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-    }
-
-    .project-visual {
-      width: 100%;
-      height: 220px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .project-visual--1 {
-      background: linear-gradient(135deg, #1a1040 0%, #3d1b8e 50%, #6b3fd4 100%);
-    }
-
-    .project-visual--2 {
-      background: linear-gradient(135deg, #2d1a0e 0%, #8e4a1b 50%, #d49a3f 100%);
-    }
-
-    .project-visual--3 {
-      background: linear-gradient(135deg, #0e1a2d 0%, #1b558e 50%, #3fb5d4 100%);
-    }
-
-    .project-visual::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.4) 100%);
-    }
-
-    .project-visual-label {
-      position: absolute;
-      top: 1.25rem;
-      left: 1.25rem;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.5);
-      z-index: 1;
-    }
-
-    .project-body {
-      padding: 1.75rem;
-    }
-
-    .project-body h3 {
-      font-family: var(--font-display);
-      font-size: 1.5rem;
-      color: var(--cream);
-      margin-bottom: 0.5rem;
-    }
-
-    .project-body p {
-      color: rgba(255, 255, 255, 0.75);
-      font-size: 0.92rem;
-      line-height: 1.65;
-      margin-bottom: 1.25rem;
-    }
-
-    .project-tags {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-
-    .project-tag {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.04em;
-      padding: 0.3rem 0.65rem;
-      border-radius: 0.375rem;
-      background: var(--violet-dim);
-      color: rgba(255, 255, 255, 0.9);
-      border: 1px solid rgba(123, 79, 224, 0.25);
-    }
-
-    /* ═══════════════════════════════════════════
-       CONTACT — Card-styled
-       ═══════════════════════════════════════════ */
-    .contact {
-      padding: 6rem 0 8rem;
-    }
-
-    .contact-inner {
-      text-align: center;
-      padding: 5rem 3rem;
-      background: var(--card-bg);
-      backdrop-filter: blur(24px) saturate(1.4);
-      -webkit-backdrop-filter: blur(24px) saturate(1.4);
-      border: 1px solid var(--card-border);
-      border-radius: var(--card-radius);
-    }
-
-    .contact-inner .section-label {
-      justify-content: center;
-    }
-
-    .contact-inner .section-label::before {
-      display: none;
-    }
-
-    .contact-heading {
-      font-family: var(--font-display);
-      font-size: clamp(2.2rem, 5vw, 3.5rem);
-      color: var(--cream);
-      margin-bottom: 1rem;
-      font-weight: 400;
-    }
-
-    .contact-heading em {
-      font-style: italic;
-      color: #FFFFFF;
-    }
-
-    .contact-body {
-      color: var(--pastel-blue);
-      font-size: 1.1rem;
-      margin-bottom: 2.5rem;
-      max-width: 500px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    /* ═══════════════════════════════════════════
-       FOOTER
-       ═══════════════════════════════════════════ */
-    footer {
-      background: rgba(8, 9, 12, 0.8);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 3rem 0;
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .footer-copy {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: rgba(255, 255, 255, 0.4);
-      letter-spacing: 0.03em;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 1.5rem;
-    }
-
-    .footer-links a {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.4);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: color 0.3s ease;
-    }
-
-    .footer-links a:hover {
-      color: var(--cream);
-    }
-
-    /* ═══════════════════════════════════════════
-       RESPONSIVE
-       ═══════════════════════════════════════════ */
-    @media (max-width: 900px) {
-      .props-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .about-grid {
-        grid-template-columns: 1fr;
-        gap: 2.5rem;
-      }
-
-      .about-sidebar {
-        position: static;
-        display: flex;
-        gap: 1.5rem;
-        align-items: center;
-      }
-
-      .about-photo {
-        width: 100px;
-        margin-bottom: 0;
-      }
-
-      .about-card {
-        padding: 2.5rem 2rem;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .props-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .projects-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .hero h1 {
-        font-size: 2.6rem;
-      }
-
-      .hero-logo-graphic {
-        width: 160px;
-        height: 160px;
-      }
-
-      .hero-logo-graphic .logo-a {
-        font-size: 8rem;
-      }
-
-      .hero-wordmark {
-        font-size: 1.3rem;
-      }
-
-      .about-sidebar {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .about-photo {
-        width: 120px;
-      }
-
-      .about-card {
-        padding: 2rem 1.5rem;
-      }
-
-      .footer-inner {
-        flex-direction: column;
-        text-align: center;
-      }
-    }
-
-    /* ═══════════════════════════════════════════
-       CUSTOM SCROLLBAR
-       ═══════════════════════════════════════════ */
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: var(--void);
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: var(--ash);
-      border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--stone);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Websites & AI Coaching | Alexandre Ribeiro · Denver, CO</title>
+<meta name="description" content="Custom websites with flexible updates and practical one-on-one AI coaching in Denver or online. Work with Alexandre Ribeiro in English or Portuguese.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/mark.svg">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preload" href="assets/BebasNeue.ttf" as="font" crossorigin>
+<link rel="preload" href="assets/rockies.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
 </head>
-<body>
-
-  <!-- Navigation -->
-  <nav id="mainNav">
-    <div class="container">
-      <a href="#" class="logo">
-        <img src="/logo.png" alt="alxbr">
-      </a>
-      <ul class="nav-links">
-        <li><a href="#about">Sobre</a></li>
-        <li><a href="#projects">Projetos</a></li>
-        <li><a href="#contact">Contato</a></li>
-      </ul>
+<body id="top">
+<header class="wrap">
+ <a class="brand" href="#top" aria-label="ALXBR">ALX<span>BR</span></a>
+ <nav id="nav"><a href="#services">Services</a>
+ <button data-open="about" aria-haspopup="dialog">Who I am</button>
+ <button data-open="faq" aria-haspopup="dialog">FAQ</button></nav>
+ <div class="tools">
+ <div class="language"><a href="./" lang="en" aria-label="English" aria-current="page">EN</a><span>/</span><a href="pt.html" lang="pt-BR" aria-label="Português" aria-current="false">PT</a></div>
+ <button type="button" class="btn mini" data-open="contact" aria-haspopup="dialog">Contact</button>
+ <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+ </div>
+</header>
+<main>
+<section class="hero"><div class="wrap">
+ <div class="intro">
+ <div class="eyebrow">Denver, CO <span aria-hidden="true">/</span> In person and online</div>
+ <h1>Custom websites<br><span>Practical AI</span></h1>
+ </div></div></section>
+<section class="services wrap" id="services" aria-label="Services">
+<h2 class="service-title web">
+ <button class="service" id="web-button" aria-expanded="false" aria-controls="web" aria-labelledby="web-title" aria-describedby="web-desc">
+   <span class="title-line"><span id="web-title">Website design</span><span class="expand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg></span></span>
+   <span class="desc" id="web-desc">I build your site. You can update it with AI or email me changes on a monthly plan.</span>
+ </button></h2>
+<section class="panel" id="web" aria-labelledby="web-title" hidden>
+ <h3>More time to grow your business</h3>
+ <p class="lead">I design and launch a site that makes it easy for customers to book a visit, ask for a quote or call you from their phone. I take care of the web address and setup. Once it’s live, you choose who makes updates.</p>
+ <div class="choices" role="group" aria-label="Choose a topic"><button aria-controls="self" aria-pressed="true" data-choose>Update it with AI</button>
+<button aria-controls="managed" aria-pressed="false" data-choose>Monthly support</button>
+</div>
+ <section class="option" id="self" >
+    <div class="copy"><h4>Tell your AI what you’d like to change</h4><p>You own the site. Together, we’ll connect a compatible AI assistant. I’ll walk you through your first edit. Ask in your own words, check the preview and publish when you’re ready. You don’t need a monthly plan with me.</p><button class="btn" data-open="contact" data-topic="web" aria-haspopup="dialog">Request a website quote</button></div>
+    <aside class="example">
+      <div class="label">Example request to your AI</div>
+      <blockquote>“We’re open Saturdays now, from 9 AM to 2 PM. Can you update our hours?”</blockquote>
+      <dl>
+        <div><dt>Saturday</dt><dd><del>Closed</del> <strong>9 AM – 2 PM</strong></dd></div>
+      </dl>
+    </aside>
+   </section>
+<section class="option" id="managed" hidden>
+    <div class="copy"><h4>Email me your updates</h4><p>Send me new prices, photos or a seasonal offer. I’ll make the edits and handle publication. We agree on the monthly fee, turnaround and what’s included before you sign up.</p><button class="btn" data-open="contact" data-topic="support" aria-haspopup="dialog">Ask about monthly support</button></div>
+    <aside class="example">
+      <div class="label">Example email</div>
+      <blockquote>“We’ve moved. Can you add these photos and directions to the new studio?”</blockquote>
+      <dl>
+        <div><dt>Preview</dt><dd>I send you the new gallery and map to check.</dd></div>
+        <div><dt>Launch</dt><dd>Once you approve, I publish the page.</dd></div>
+      </dl>
+    </aside>
+   </section>
+</section>
+<h2 class="service-title coaching">
+ <button class="service" id="coaching-button" aria-expanded="false" aria-controls="coaching" aria-labelledby="coaching-title" aria-describedby="coaching-desc">
+   <span class="title-line"><span id="coaching-title">1:1 AI coaching</span><span class="expand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg></span></span>
+   <span class="desc" id="coaching-desc">Learn to draft replies, schedule appointments and get a morning summary of your day.</span>
+ </button></h2>
+<section class="panel" id="coaching" aria-labelledby="coaching-title" hidden>
+ <h3>What would you like AI to do for you?</h3>
+ <p class="lead">Bring a task that takes up too much of your day. We’ll do it together on your computer, in English or Portuguese. We can meet in the Denver area or on Zoom.</p>
+ <div class="choices" role="group" aria-label="Choose a topic"><button aria-controls="agents" aria-pressed="true" data-choose>24/7 AI agents</button>
+<button aria-controls="everyday" aria-pressed="false" data-choose>Everyday AI</button>
+</div>
+ <section class="option" id="agents" >
+    <div class="copy"><h4>Your morning briefing, ready at 7 AM</h4><p>I’ll teach you to set up an AI agent that can work around the clock. With your permission, it can read incoming email, add confirmed appointments to your calendar and send a morning briefing. You decide what it can access and which actions need your approval.</p><button class="btn" data-open="contact" data-topic="agents" aria-haspopup="dialog">Plan an automation lesson</button></div>
+    <aside class="example">
+      <div class="label">Example morning briefing</div>
+      <dl>
+        <div><dt>7 AM</dt><dd>Two clients asked for quotes overnight. Your draft replies are ready to review.</dd></div>
+        <div><dt>9 AM</dt><dd>Sam confirmed the call. I added it to your calendar.</dd></div>
+        <div><dt>2 PM</dt><dd>Your studio visit overlaps with a delivery. Would you like to reschedule?</dd></div>
+      </dl>
+    </aside>
+   </section>
+<section class="option" id="everyday" hidden>
+    <div class="copy"><h4>From meeting notes to a client email</h4><p>Practice writing replies in your own voice, turning meeting notes into next steps or planning a busy week. We’ll check the results together and save a set of instructions you can use again on your own.</p><button class="btn" data-open="contact" data-topic="coaching" aria-haspopup="dialog">Ask about a session</button></div>
+    <aside class="example">
+      <div class="label">Example exercise</div>
+      <blockquote>“Turn my notes into a short email. Include the deadline and ask which photo to use.”</blockquote>
+      <dl>
+        <div><dt>Draft</dt><dd>Hi Sam, I’ll send the page by Friday. Which photo would you like at the top?</dd></div>
+      </dl>
+    </aside>
+   </section>
+</section>
+</section>
+<section class="contact wrap" id="get-in-touch">
+<h2>Let’s talk</h2>
+<a href="mailto:contato@alxbr.com">contato@alxbr.com</a>
+<button class="btn" data-open="contact" aria-haspopup="dialog">Write an email</button>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#top" aria-label="ALXBR">ALX<span>BR</span></a><span>© 2026 Alexandre Ribeiro</span></footer>
+<dialog id="about" aria-labelledby="about-heading">
+ <div class="sheet"><button class="close" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/></svg></button>
+ <h2 id="about-heading">Who I am</h2>
+ <div class="profile"><img src="assets/profile.jpg" loading="lazy" alt="Alexandre Ribeiro" width="903" height="975"><h3>Alexandre <em>Ribeiro</em></h3></div>
+ <p>I started fixing computers in Brazil in 1998. After running businesses of my own, I know how frustrating it is to wait on someone else for a small change, like updating your hours online.</p>
+ <p>Now I’m based in Denver. Whether we’re building a website or practicing with AI, I’ll show you how things work and let you decide how much you want to handle yourself.</p>
+ <button class="btn" data-open="contact" data-topic="other" aria-haspopup="dialog">Let’s talk</button>
+ </div></dialog>
+<dialog id="faq" aria-labelledby="faq-heading">
+ <div class="sheet"><button class="close" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/></svg></button>
+ <h2 id="faq-heading">Common <em>questions</em></h2>
+ <div>
+<details>
+<summary>Can I update the website myself?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4v16M4 12h16"/></svg></summary>
+<p>Yes. I set up a compatible AI assistant with you and show you how to request an edit, check the result and publish it. You keep control of your site without a monthly maintenance plan.</p></details>
+<details>
+<summary>What if I’d rather email you my changes?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4v16M4 12h16"/></svg></summary>
+<p>Choose monthly support and send me the new text, photos or hours by email. I’ll make the changes and send you a preview to approve. We’ll agree on the scope, turnaround and monthly fee before you sign up.</p></details>
+<details>
+<summary>Do I need a paid AI subscription?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4v16M4 12h16"/></svg></summary>
+<p>We can start a lesson with a free account. Some tools charge for website editing or ongoing automations. I’ll check what your current plan includes and explain any extra costs before you commit.</p></details>
+<details>
+<summary>Can we meet in person?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4v16M4 12h16"/></svg></summary>
+<p>Yes, I meet clients in the Denver area and work over Zoom anywhere. You can share just the window we need. I’ll only use remote control if you choose to grant it, and you can stop at any time.</p></details>
+<details>
+<summary>How much does it cost?<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4v16M4 12h16"/></svg></summary>
+<p>Email me what you’d like to build or learn. I’ll quote the project or session and list any separate costs, like a domain renewal or optional monthly updates.</p></details></div><button class="btn" data-open="contact" data-topic="other" aria-haspopup="dialog">Let’s talk</button>
+ </div></dialog>
+<dialog id="contact" aria-labelledby="contact-heading">
+<div class="sheet">
+<button class="close" type="button" aria-label="Close" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/></svg></button>
+<h2 id="contact-heading">Let’s talk</h2>
+<form id="contact-form" class="cform" novalidate data-endpoint="https://api.alxbr.com/contact" data-turnstile-sitekey="0x4AAAAAAGtlvCaPRH5InZgK">
+  <div class="field">
+    <label for="topic">I’m interested in</label>
+    <select id="topic" name="topic">
+      <option value="web">Website design</option>
+      <option value="support">Monthly website support</option>
+      <option value="coaching">1:1 AI coaching</option>
+      <option value="agents">AI agents &amp; automation</option>
+      <option value="other">Something else</option>
+    </select>
+  </div>
+  <div class="field" id="quick-wrap" hidden>
+    <span class="field-hint">Optional quick pick</span>
+    <div class="quick-chips" id="quick-chips" role="group" aria-label="Quick options"></div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="cf-name">Name *</label>
+      <input id="cf-name" name="name" type="text" required maxlength="120" autocomplete="name" placeholder="Your name">
     </div>
-  </nav>
-
-  <!-- Hero — ALXBR branding -->
-  <section class="hero" id="hero">
-    <div class="container">
-      <div class="hero-inner">
-        <div class="hero-wordmark reveal">ALXBR</div>
-        <div class="hero-label reveal reveal-delay-1">Desenvolvedor · Builder · Empreendedor</div>
-        <h1 class="reveal reveal-delay-2">
-          Construo coisas<br>que <em>funcionam.</em>
-        </h1>
-        <p class="hero-body reveal reveal-delay-3">
-          25+ anos transformando problemas em soluções — de hardware e redes até web moderna e IA. São Paulo → Boston, sempre construindo.
-        </p>
-        <div class="hero-actions reveal reveal-delay-4">
-          <a href="#contact" class="btn btn--primary">Vamos conversar</a>
-          <a href="#projects" class="btn btn--ghost">Ver projetos</a>
-        </div>
-      </div>
+    <div class="field">
+      <label for="cf-email">Email *</label>
+      <input id="cf-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
     </div>
-  </section>
-
-  <!-- Value Props -->
-  <section class="value-props">
-    <div class="container">
-      <div class="section-label reveal">Competências</div>
-      <h2 class="section-heading reveal reveal-delay-1">O que eu trago<br>para a mesa.</h2>
-      <div class="props-grid">
-        <div class="prop-card reveal reveal-delay-1">
-          <div class="prop-number">01</div>
-          <h3>Full-Stack</h3>
-          <p>Front a back, banco a deploy. A stack inteira, sem desculpas.</p>
-        </div>
-        <div class="prop-card reveal reveal-delay-2">
-          <div class="prop-number">02</div>
-          <h3>Performance</h3>
-          <p>Código que não desperdiça ciclos. Otimizado pra realidade, não pra benchmark.</p>
-        </div>
-        <div class="prop-card reveal reveal-delay-3">
-          <div class="prop-number">03</div>
-          <h3>IA & Automação</h3>
-          <p>Agentes autônomos, pipelines inteligentes. A máquina trabalha pra você.</p>
-        </div>
-        <div class="prop-card reveal reveal-delay-4">
-          <div class="prop-number">04</div>
-          <h3>Infraestrutura</h3>
-          <p>Do hardware físico ao cloud. 25 anos sujando as mãos na stack inteira.</p>
-        </div>
-      </div>
+  </div>
+  <div class="field">
+    <label for="cf-message" id="cf-message-label">What would you like your customers to be able to do on the website? *</label>
+    <textarea id="cf-message" name="message" rows="4" required maxlength="5000" placeholder="Share a few details about what you have in mind..."></textarea>
+  </div>
+  <div class="field">
+    <div class="attach-head">
+      <label for="cf-files">Attachments (optional)</label>
+      <label class="attach-btn" for="cf-files">Add files</label>
+      <input id="cf-files" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>
     </div>
-  </section>
-
-  <!-- About — Card-styled -->
-  <section class="about" id="about">
-    <div class="container">
-      <div class="section-label reveal">Sobre</div>
-      <h2 class="section-heading reveal reveal-delay-1">Quem sou eu.</h2>
-      <div class="about-card reveal reveal-delay-2">
-        <div class="about-grid">
-          <div class="about-sidebar">
-            <img src="/assets/profile.jpg" alt="Alexandre Baldini Ribeiro" class="about-photo">
-            <div>
-              <div class="about-name">Alexandre Baldini Ribeiro</div>
-              <div class="about-role">Builder & Developer</div>
-              <div class="about-location">Boston, MA · Originário do Brasil</div>
-            </div>
-          </div>
-          <div class="about-content">
-            <h3>A Jornada</h3>
-            <p>
-              Comecei desmontando computadores antes de a maioria das pessoas ter um em casa. Em 1998, transformei essa obsessão em carreira — construindo e reparando máquinas, oferecendo suporte técnico, e aprendendo cada camada da stack, de cima para baixo. Essa base prática moldou como penso sobre tecnologia: prático em primeiro lugar, sempre.
-            </p>
-            <p>
-              Ao longo de 25+ anos, passei do suporte para empreendedorismo — lançando negócios, gerenciando equipes, e eventualmente transitando para desenvolvimento web e software. Mudar do Brasil para os Estados Unidos adicionou outra dimensão: adaptabilidade, fluidez intercultural, e o impulso de reconstruir do zero mais de uma vez.
-            </p>
-
-            <h3>Habilidades</h3>
-            <div class="skills-grid">
-              <span class="skill-tag">Web Development</span>
-              <span class="skill-tag">JavaScript / Node.js</span>
-              <span class="skill-tag">Infraestrutura IT</span>
-              <span class="skill-tag">Hardware & Rede</span>
-              <span class="skill-tag">IA & Automação</span>
-              <span class="skill-tag">Empreendedorismo</span>
-              <span class="skill-tag">Python</span>
-              <span class="skill-tag">Linux / WSL</span>
-            </div>
-
-            <h3>O Que Estou Construindo</h3>
-            <p>
-              Agora estou imerso em tecnologias web modernas — trabalhando com ferramentas IA, pipelines de automação, e desenvolvimento full-stack. Este site é tanto um portfólio quanto um laboratório: tudo aqui é construído, iterado, e entregue por mim.
-            </p>
-
-            <h3>Filosofia</h3>
-            <p>
-              Acredito que a melhor tech é construída por pessoas que sujaram as mãos. Já consertei placas de circuito, gerenciei negócios, imigrei para um novo país, e aprendi novas línguas — técnicas e humanas. Todo problema é só outro sistema para entender. Não estou caçando tendências; estou construindo coisas que funcionam.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Projects -->
-  <section class="projects" id="projects">
-    <div class="container">
-      <div class="section-label reveal">Portfólio</div>
-      <h2 class="section-heading reveal reveal-delay-1">Projetos em destaque.</h2>
-      <div class="projects-grid">
-        <div class="project-card reveal reveal-delay-1">
-          <div class="project-visual project-visual--1">
-            <span class="project-visual-label">Projeto 01</span>
-          </div>
-          <div class="project-body">
-            <h3>Projeto 1</h3>
-            <p>Descrição breve do projeto e seus impactos. Adicione detalhes sobre o que você construiu e aprendeu.</p>
-            <div class="project-tags">
-              <span class="project-tag">React</span>
-              <span class="project-tag">Node.js</span>
-              <span class="project-tag">MongoDB</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card reveal reveal-delay-2">
-          <div class="project-visual project-visual--2">
-            <span class="project-visual-label">Projeto 02</span>
-          </div>
-          <div class="project-body">
-            <h3>Projeto 2</h3>
-            <p>Descrição breve do projeto e seus impactos. Adicione detalhes sobre o que você construiu e aprendeu.</p>
-            <div class="project-tags">
-              <span class="project-tag">Vue.js</span>
-              <span class="project-tag">Firebase</span>
-              <span class="project-tag">Tailwind</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card reveal reveal-delay-3">
-          <div class="project-visual project-visual--3">
-            <span class="project-visual-label">Projeto 03</span>
-          </div>
-          <div class="project-body">
-            <h3>Projeto 3</h3>
-            <p>Descrição breve do projeto e seus impactos. Adicione detalhes sobre o que você construiu e aprendeu.</p>
-            <div class="project-tags">
-              <span class="project-tag">Python</span>
-              <span class="project-tag">AI/ML</span>
-              <span class="project-tag">API</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section class="contact" id="contact">
-    <div class="container">
-      <div class="contact-inner reveal">
-        <div class="section-label">Contato</div>
-        <h2 class="contact-heading">Vamos construir<br>algo <em>juntos?</em></h2>
-        <p class="contact-body">Tem uma ideia, um projeto, ou só quer trocar uma ideia sobre tech? Me manda uma mensagem.</p>
-        <a href="mailto:contato@alxbr.com" class="btn btn--primary">Entre em contato</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="footer-inner">
-        <span class="footer-copy">&copy; 2025 alxbr. Todos os direitos reservados.</span>
-        <div class="footer-links">
-          <a href="https://github.com/Alxbr75">GitHub</a>
-          <a href="https://linkedin.com">LinkedIn</a>
-          <a href="mailto:contato@alxbr.com">Email</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    // Scroll-triggered reveals
-    const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-    reveals.forEach(el => observer.observe(el));
-
-    // Nav scroll state
-    const nav = document.getElementById('mainNav');
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          nav.classList.toggle('scrolled', window.scrollY > 60);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    });
-  </script>
-
-</body>
-</html>
+    <p class="field-hint">Up to 3 files (PDF, JPG or PNG · 10 MB total). Please avoid sending sensitive documents.</p>
+    <ul class="file-list" id="cf-file-list" hidden></ul>
+  </div>
+  <div class="ts-wrap" id="cf-turnstile"></div>
+  <div class="form-status" id="cf-status" role="alert" aria-live="polite" hidden></div>
+  <div class="form-actions">
+    <button type="submit" class="btn" id="cf-submit">Send message</button>
+    <a class="fallback-link" id="draft" href="mailto:contato@alxbr.com">Or open email app</a>
+  </div>
+</form>
+<div class="confirm-box" id="cf-confirm" hidden>
+  <p class="confirm-ref" id="cf-confirm-ref"></p>
+  <p id="cf-confirm-text"></p>
+  <div class="form-actions">
+    <button type="button" class="btn" data-close-confirm>Done</button>
+    <button type="button" class="fallback-link" id="cf-new">Send another message</button>
+  </div>
+</div>
+<div class="address"><a href="mailto:contato@alxbr.com">contato@alxbr.com</a>
+<button id="copy" type="button" aria-live="polite"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/>
+<path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg><span>Copy</span></button></div></div></dialog>
+</body></html>
