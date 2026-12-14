@@ -122,7 +122,7 @@ const I18N = pt
       errSize: "O tamanho total dos anexos não pode ultrapassar 10 MB.",
       errTurnstile: "Conclua a verificação de segurança antes de enviar.",
       errApi:
-        "Não foi possível enviar pelo formulário agora. Sua mensagem foi preservada — você pode tentar novamente ou escrever para contato@alxbr.com.",
+        "Não foi possível enviar pelo formulário agora. Sua mensagem foi preservada — você pode tentar novamente ou escrever para hello@alxbr.com.",
       confirmRef: (code) => `Referência: ${code}`,
       confirmBody: (label, code) =>
         `Recebi sua solicitação sobre ${label}. Sua referência é ${code}. Vou analisar os detalhes e responder em breve. Se precisar acrescentar algo, responda ao e-mail de confirmação.`,
@@ -158,7 +158,7 @@ const I18N = pt
       errSize: "Total attachment size cannot exceed 10 MB.",
       errTurnstile: "Please complete the security check before sending.",
       errApi:
-        "Could not submit right now. Your message is still here — please retry or email contato@alxbr.com directly.",
+        "Could not submit right now. Your message is still here — please retry or email hello@alxbr.com directly.",
       confirmRef: (code) => `Reference: ${code}`,
       confirmBody: (label, code) =>
         `I received your request about ${label}. Your reference is ${code}. I’ll review the details and reply soon. If you want to add anything, just reply to the confirmation email.`,
@@ -197,7 +197,7 @@ function updateFallbackMailto() {
   const subject = topic.selectedOptions[0]?.textContent || "ALXBR";
   const body = msgInput.value.trim() || (pt ? "Olá, Alexandre!" : "Hi Alexandre,");
   draft.href =
-    "mailto:contato@alxbr.com?subject=" +
+    "mailto:hello@alxbr.com?subject=" +
     encodeURIComponent(subject) +
     "&body=" +
     encodeURIComponent(body.replaceAll("\n", "\r\n"));
