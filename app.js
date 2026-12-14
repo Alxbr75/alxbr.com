@@ -77,7 +77,6 @@ const quickWrap = document.querySelector("#quick-wrap");
 const quickChips = document.querySelector("#quick-chips");
 const nameInput = document.querySelector("#cf-name");
 const emailInput = document.querySelector("#cf-email");
-const msgLabel = document.querySelector("#cf-message-label");
 const msgInput = document.querySelector("#cf-message");
 const fileInput = document.querySelector("#cf-files");
 const fileList = document.querySelector("#cf-file-list");
@@ -93,11 +92,11 @@ const newBtn = document.querySelector("#cf-new");
 const I18N = pt
   ? {
       prompts: {
-        web: "O que você gostaria que seus clientes conseguissem fazer pelo site? *",
-        support: "Que tipo de atualizações você precisa no site? *",
-        coaching: "Que tarefa você gostaria de aprender a fazer com IA? *",
-        agents: "Que tarefa você gostaria de automatizar com IA? *",
-        other: "Como posso ajudar? *",
+        web: "O que você gostaria que seus clientes conseguissem fazer pelo site?",
+        support: "Que tipo de atualizações você precisa no site?",
+        coaching: "Que tarefa você gostaria de aprender a fazer com IA?",
+        agents: "Que tarefa você gostaria de automatizar com IA?",
+        other: "Como posso ajudar?",
       },
       chips: {
         web: ["Site novo", "Reformulação", "Ainda não sei"],
@@ -129,11 +128,11 @@ const I18N = pt
     }
   : {
       prompts: {
-        web: "What would you like your customers to be able to do on the website? *",
-        support: "What kind of website updates do you need? *",
-        coaching: "What task would you like to learn to do with AI? *",
-        agents: "What task would you like to automate with AI? *",
-        other: "How can I help? *",
+        web: "What would you like your customers to be able to do on the website?",
+        support: "What kind of website updates do you need?",
+        coaching: "What task would you like to learn to do with AI?",
+        agents: "What task would you like to automate with AI?",
+        other: "How can I help?",
       },
       chips: {
         web: ["New website", "Redesign", "Not sure yet"],
@@ -205,7 +204,7 @@ function updateFallbackMailto() {
 
 function renderTopicUI() {
   const t = topic.value;
-  msgLabel.textContent = I18N.prompts[t] || I18N.prompts.other;
+  msgInput.placeholder = I18N.prompts[t] || I18N.prompts.other;
   const options = I18N.chips[t] || [];
   quickChips.innerHTML = "";
   if (!options.includes(selectedQuickOption)) selectedQuickOption = "";
@@ -262,6 +261,8 @@ function ensureTurnstile() {
     turnstileWidgetId = window.turnstile.render(tsContainer, {
       sitekey,
       theme: "dark",
+      size: "flexible",
+      appearance: "interaction-only",
       callback: (token) => {
         turnstileToken = token;
         clearError();

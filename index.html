@@ -157,10 +157,9 @@
       <option value="agents">AI agents &amp; automation</option>
       <option value="other">Something else</option>
     </select>
-  </div>
-  <div class="field" id="quick-wrap" hidden>
-    <span class="field-hint">Optional quick pick</span>
-    <div class="quick-chips" id="quick-chips" role="group" aria-label="Quick options"></div>
+    <div id="quick-wrap" hidden>
+      <div class="quick-chips" id="quick-chips" role="group" aria-label="Project type (optional)"></div>
+    </div>
   </div>
   <div class="field-row">
     <div class="field">
@@ -173,16 +172,15 @@
     </div>
   </div>
   <div class="field">
-    <label for="cf-message" id="cf-message-label">What would you like your customers to be able to do on the website? *</label>
-    <textarea id="cf-message" name="message" rows="4" required maxlength="5000" placeholder="Share a few details about what you have in mind..."></textarea>
+    <label for="cf-message" id="cf-message-label">Message *</label>
+    <textarea id="cf-message" name="message" rows="5" required maxlength="5000" placeholder="What would you like your customers to be able to do on the website?"></textarea>
   </div>
   <div class="field">
-    <div class="attach-head">
-      <label for="cf-files">Attachments (optional)</label>
-      <label class="attach-btn" for="cf-files">Add files</label>
-      <input id="cf-files" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>
-    </div>
-    <p class="field-hint">Up to 3 files (PDF, JPG or PNG · 10 MB total). Please avoid sending sensitive documents.</p>
+    <span class="field-label">Attachments (optional)</span>
+    <label class="dropzone" for="cf-files"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg>
+      <span><b>Add files</b><small>PDF, JPG or PNG · up to 3 files, 10 MB total</small></span></label>
+    <input id="cf-files" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>
+    <p class="field-hint">Please avoid sending sensitive documents.</p>
     <ul class="file-list" id="cf-file-list" hidden></ul>
   </div>
   <div class="ts-wrap" id="cf-turnstile"></div>
