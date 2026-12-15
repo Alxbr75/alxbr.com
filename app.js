@@ -29,6 +29,11 @@ function updateLinks() {
   for (const link of languages) link.search = query;
 }
 const phone = matchMedia("(max-width: 700px)");
+const header = document.querySelector("header");
+// The bar turns to glass once content starts sliding under it
+const markScrolled = () => header.classList.toggle("scrolled", scrollY > 4);
+addEventListener("scroll", markScrolled, { passive: true });
+markScrolled();
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const EASE_DRAWER = "cubic-bezier(.32,.72,0,1)";
 
@@ -282,7 +287,8 @@ function showService(service, instant = false) {
 
   // Steer the tapped card frame by frame: it stays put, or glides to the top
   // when its panel would otherwise open out of sight. No jumps either way.
-  const target = before < 0 || before > innerHeight * 0.45 ? 16 : before;
+  const below = header.offsetHeight + 16;
+  const target = before < below || before > innerHeight * 0.45 ? below : before;
   glide(service, before, target, () => {
     main.style.minHeight = "";
   });
@@ -298,11 +304,16 @@ function glide(el, from, to, done) {
   const step = (now) => {
     if (id !== gliding) return;
     const t = duration ? Math.min((now - start) / duration, 1) : 1;
-    const eased = 1 - Math.pow(1 - t, 4);
-    const desired = from + (to - from) * eased;
-    const delta = el.getBoundingClientRect().top - desired;
+    const top = el.getBoundingClientRect().top;
+    let desired;
+    if (t < 1) desired = from + (to - from) * (1 - Math.pow(1 - t, 4));
+    // Past the planned glide (the scroll was capped while the panel grew):
+    // close the remaining gap smoothly instead of snapping
+    else desired = duration ? top + (to - top) * 0.2 : to;
+    const delta = top - desired;
     if (Math.abs(delta) > 0.5) window.scrollTo({ top: scrollY + delta, behavior: "instant" });
-    if (t < 1) requestAnimationFrame(step);
+    const pending = Math.abs(el.getBoundingClientRect().top - to) > 1;
+    if (t < 1 || (pending && now - start < duration + 900)) requestAnimationFrame(step);
     else {
       root.style.overflowAnchor = "";
       done?.();

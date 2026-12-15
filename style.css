@@ -317,3 +317,22 @@ canvas.bits{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
 .to-top:hover .ico{translate:0 -2px}
 footer{gap:16px}footer>span,.to-top{white-space:nowrap}
 @media(max-width:700px){.to-top{font-size:.75rem}footer .loc{display:none}}
+
+/* Sticky glass header: full-bleed bar, content still aligned to the page grid */
+header.wrap{
+ --gutter:calc((100% - min(87%,1200px)) / 2);--navpos:.45;
+ position:sticky;top:0;z-index:10;width:auto;margin:0;padding-inline:var(--gutter);border-bottom:0;
+ background:linear-gradient(var(--border),var(--border)) bottom / 100% 1px no-repeat content-box,rgb(10 10 9 / 0);
+ transition:background-color 260ms ease,box-shadow 260ms ease,-webkit-backdrop-filter 260ms ease,backdrop-filter 260ms ease
+}
+header.wrap.scrolled{
+ background-color:rgb(10 10 9 / .58);box-shadow:0 1px 0 rgb(246 242 233 / .07),0 12px 32px -18px rgb(0 0 0 / .8);
+ -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.wrap.scrolled{background-color:rgb(10 10 9 / .94)}}
+@media(prefers-reduced-transparency:reduce){header.wrap.scrolled{background-color:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+nav{left:calc(var(--gutter) + (100% - 2 * var(--gutter)) * var(--navpos))}
+@media(max-width:1120px){header.wrap{--gutter:5.5%;--navpos:.42}}
+@media(max-width:940px){header.wrap{--navpos:.40}}
+@media(max-width:850px){nav.open{left:var(--gutter);right:var(--gutter);top:calc(100% + 8px);box-shadow:0 16px 40px -12px rgb(0 0 0 / .7)}}
+:root{scroll-padding-top:96px}
