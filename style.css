@@ -278,3 +278,34 @@ canvas.bits{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
 .panel{margin-top:20px}
 @media(max-width:1120px){.panel{margin-top:16px}}
 @media(max-width:700px){.panel,.coaching{margin-top:12px}}
+
+/* Card affordance: an explicit action row, a notch tying the open card to its panel,
+   and a one-time nudge of the arrows after the hero settles */
+.service{position:relative}
+.more{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding-top:14px;border-top:1px solid var(--more-line);color:var(--more)}
+.web{--more:var(--bg);--more-line:rgb(10 10 9 / .2);--more-fill:var(--bg);--more-on:var(--accent)}
+.coaching{--more:var(--accent);--more-line:var(--border);--more-fill:var(--accent);--more-on:var(--bg)}
+.more-label{font:600 .75rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.when-open,.service[aria-expanded=true] .when-closed{display:none}
+.service[aria-expanded=true] .when-open{display:inline}
+.more-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;
+ box-shadow:inset 0 0 0 1px var(--more-line);transition:background-color 180ms ease,color 180ms ease,box-shadow 180ms ease}
+.more-icon .ico{transition:transform 320ms var(--ease-drawer),translate 200ms var(--ease-out)}
+.service[aria-expanded=true] .more-icon .ico{transform:rotate(180deg)}
+@media(hover:hover){
+ .service:hover .more-icon{background:var(--more-fill);color:var(--more-on);box-shadow:none}
+ .service[aria-expanded=false]:hover .more-icon .ico{translate:0 2px}
+}
+.service:focus-visible .more-icon{background:var(--more-fill);color:var(--more-on);box-shadow:none}
+.service::after{content:"";position:absolute;left:50%;bottom:-8px;width:16px;height:16px;border-radius:0 0 4px 0;
+ background:inherit;transform:translateX(-50%) rotate(45deg) scale(.4);opacity:0;pointer-events:none;
+ transition:opacity 200ms ease,transform 320ms var(--ease-drawer)}
+.coaching .service::after{box-shadow:inset -1px -1px 0 var(--line)}
+.service[aria-expanded=true]::after{opacity:1;transform:translateX(-50%) rotate(45deg) scale(1)}
+@media(prefers-reduced-motion:no-preference){
+ .more-icon{animation:nudge 1100ms 1400ms ease-in-out both}
+ .coaching .more-icon{animation-delay:1550ms}
+ @keyframes nudge{0%,100%{translate:0 0}20%{translate:0 4px}38%{translate:0 0}56%{translate:0 3px}74%{translate:0 0}}
+}
+@media(max-width:700px){.more{padding-top:12px}.more-icon{width:32px;height:32px}}

@@ -72,19 +72,20 @@ function animateHeight(el, from, to, done) {
 function openPanel(el) {
   animateBox(el, [CLOSED, openBox(el)], { duration: 520, easing: EASE_DRAWER });
 }
-// Closing decelerates almost shut, rests for a beat, then settles into place
+// Closing works like docking: a decelerating approach, a short hold to line up,
+// then a slow final contact that eases all the way in
 function closePanel(el, done) {
   const full = openBox(el);
-  const rest = { height: "26px", paddingTop: "13px", paddingBottom: "13px", marginTop: full.marginTop };
+  const rest = { height: "28px", paddingTop: "14px", paddingBottom: "14px", marginTop: full.marginTop };
   animateBox(
     el,
     [
       { ...full, opacity: 1, offset: 0, easing: "cubic-bezier(.16,1,.3,1)" },
-      { ...rest, opacity: 0.35, offset: 0.66, easing: "linear" },
-      { ...rest, opacity: 0.35, offset: 0.78, easing: "cubic-bezier(.6,0,.25,1)" },
+      { ...rest, opacity: 0.3, offset: 0.4, easing: "linear" },
+      { ...rest, opacity: 0.3, offset: 0.5, easing: "cubic-bezier(.45,0,.15,1)" },
       { ...CLOSED, opacity: 0, offset: 1 },
     ],
-    { duration: 920 },
+    { duration: 1450 },
     done,
   );
 }
