@@ -448,6 +448,7 @@ copy.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(address.textContent);
     label.textContent = pt ? "Copiado" : "Copied";
+    toast(pt ? "E-mail copiado" : "Email copied");
   } catch {
     const range = document.createRange();
     range.selectNodeContents(address);
@@ -463,3 +464,95 @@ copy.addEventListener("click", async () => {
 });
 
 renderTopicUI();
+
+// ═══════════════════════════════════════════
+// Polish: drag-to-close sheets (Vaul pattern) and toast (Sonner pattern)
+// ═══════════════════════════════════════════
+const phone = matchMedia("(max-width: 700px)");
+
+function closeSheet(dialog) {
+  dialog.style.transition = "";
+  dialog.style.transform = "translateY(100%)";
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    dialog.close();
+    dialog.style.transform = "";
+  };
+  dialog.addEventListener("transitionend", finish, { once: true });
+  setTimeout(finish, 400);
+}
+
+document.querySelectorAll("dialog").forEach((dialog) => {
+  const grip = document.createElement("div");
+  grip.className = "grip";
+  grip.setAttribute("aria-hidden", "true");
+  dialog.prepend(grip);
+
+  let startY = 0;
+  let startT = 0;
+  let dy = 0;
+  let dragging = false;
+  grip.addEventListener("pointerdown", (e) => {
+    if (!phone.matches) return;
+    dragging = true;
+    startY = e.clientY;
+    startT = performance.now();
+    dy = 0;
+    grip.setPointerCapture(e.pointerId);
+    dialog.style.transition = "none";
+  });
+  grip.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const raw = e.clientY - startY;
+    // Free movement downwards, heavy resistance upwards
+    dy = raw > 0 ? raw : -Math.sqrt(-raw) * 2;
+    dialog.style.transform = `translateY(${dy}px)`;
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    const velocity = dy / Math.max(performance.now() - startT, 1);
+    if (dy > dialog.offsetHeight * 0.25 || (dy > 24 && velocity > 0.5)) {
+      closeSheet(dialog);
+    } else {
+      dialog.style.transition = "";
+      dialog.style.transform = "";
+    }
+  };
+  grip.addEventListener("pointerup", release);
+  grip.addEventListener("pointercancel", release);
+});
+
+const toaster = document.createElement("section");
+toaster.className = "toaster";
+toaster.setAttribute("role", "status");
+toaster.setAttribute("aria-live", "polite");
+const usePopover = typeof toaster.showPopover === "function";
+if (usePopover) toaster.popover = "manual";
+document.body.append(toaster);
+let toastTimer;
+
+function toast(message) {
+  clearTimeout(toastTimer);
+  toaster.replaceChildren();
+  const item = document.createElement("div");
+  item.className = "toast";
+  item.innerHTML =
+    '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
+  item.append(message);
+  toaster.append(item);
+  // Re-show so the toast sits above any open modal in the top layer
+  if (usePopover) {
+    if (toaster.matches(":popover-open")) toaster.hidePopover();
+    toaster.showPopover();
+  }
+  toastTimer = setTimeout(() => {
+    item.classList.add("leaving");
+    setTimeout(() => {
+      item.remove();
+      if (usePopover && !toaster.children.length) toaster.hidePopover();
+    }, 260);
+  }, 2400);
+}
