@@ -35,6 +35,11 @@ const markScrolled = () => header.classList.toggle("scrolled", scrollY > 4);
 addEventListener("scroll", markScrolled, { passive: true });
 markScrolled();
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+// Smooth wheel and trackpad scrolling (Lenis). Touch and reduced motion stay native.
+const lenis =
+  window.Lenis && !reduceMotion.matches && matchMedia("(pointer: fine)").matches
+    ? new Lenis({ autoRaf: true, anchors: true, lerp: 0.09, prevent: (node) => !!node.closest?.("dialog") })
+    : null;
 const EASE_DRAWER = "cubic-bezier(.32,.72,0,1)";
 
 // Animate a panel's whole box (height, inner padding and the space above it),
@@ -297,6 +302,8 @@ function showService(service, instant = false) {
 let gliding = 0;
 function glide(el, from, to, done) {
   const id = ++gliding;
+  // Drop any wheel momentum still running so the glide is the only thing moving the page
+  lenis?.scrollTo(scrollY, { immediate: true, force: true });
   const root = document.documentElement;
   root.style.overflowAnchor = "none";
   const duration = reduceMotion.matches ? 0 : 520;
@@ -721,6 +728,7 @@ document.querySelectorAll("[data-open]").forEach((button) => {
     previous?.close();
     const next = document.getElementById(button.dataset.open);
     next.showModal();
+    lenis?.stop();
     next.scrollTop = 0;
   });
 });
@@ -731,7 +739,10 @@ document.querySelectorAll("dialog").forEach((dialog) => {
     if (e.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
-    if (!document.querySelector("dialog[open]")) origin?.focus({ preventScroll: true });
+    if (!document.querySelector("dialog[open]")) {
+      lenis?.start();
+      origin?.focus({ preventScroll: true });
+    }
   });
 });
 

@@ -336,3 +336,10 @@ nav{left:calc(var(--gutter) + (100% - 2 * var(--gutter)) * var(--navpos))}
 @media(max-width:940px){header.wrap{--navpos:.40}}
 @media(max-width:850px){nav.open{left:var(--gutter);right:var(--gutter);top:calc(100% + 8px);box-shadow:0 16px 40px -12px rgb(0 0 0 / .7)}}
 :root{scroll-padding-top:96px}
+
+/* Lenis (smooth wheel scrolling), from its recommended stylesheet */
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto!important}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-smooth iframe{pointer-events:none}
