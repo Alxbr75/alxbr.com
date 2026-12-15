@@ -31,19 +31,27 @@ const phone = matchMedia("(max-width: 700px)");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const EASE_DRAWER = "cubic-bezier(.32,.72,0,1)";
 
-// Animate an element between two heights, so nothing below it jumps
-function animateHeight(el, from, to, done) {
+// Animate a panel's whole box (height, inner padding and the space above it),
+// so nothing around it ever snaps into place at the end
+const CLOSED = { height: "0px", paddingTop: "0px", paddingBottom: "0px", marginTop: "0px" };
+function openBox(el) {
+  const cs = getComputedStyle(el);
+  return {
+    height: `${el.offsetHeight}px`,
+    paddingTop: cs.paddingTop,
+    paddingBottom: cs.paddingBottom,
+    marginTop: cs.marginTop,
+  };
+}
+function animateBox(el, keyframes, options, done) {
   el._anim?.cancel();
-  if (reduceMotion.matches || Math.abs(from - to) < 1) {
+  if (reduceMotion.matches) {
     el.style.overflow = "";
     done?.();
     return;
   }
   el.style.overflow = "hidden";
-  const anim = el.animate([{ height: `${from}px` }, { height: `${to}px` }], {
-    duration: 460,
-    easing: EASE_DRAWER,
-  });
+  const anim = el.animate(keyframes, options);
   el._anim = anim;
   anim.onfinish = () => {
     if (el._anim !== anim) return;
@@ -52,10 +60,42 @@ function animateHeight(el, from, to, done) {
     done?.();
   };
 }
+function animateHeight(el, from, to, done) {
+  if (Math.abs(from - to) < 1) {
+    el._anim?.cancel();
+    el.style.overflow = "";
+    done?.();
+    return;
+  }
+  animateBox(el, [{ height: `${from}px` }, { height: `${to}px` }], { duration: 460, easing: EASE_DRAWER }, done);
+}
+function openPanel(el) {
+  animateBox(el, [CLOSED, openBox(el)], { duration: 520, easing: EASE_DRAWER });
+}
+// Closing decelerates almost shut, rests for a beat, then settles into place
+function closePanel(el, done) {
+  const full = openBox(el);
+  const rest = { height: "26px", paddingTop: "13px", paddingBottom: "13px", marginTop: full.marginTop };
+  animateBox(
+    el,
+    [
+      { ...full, opacity: 1, offset: 0, easing: "cubic-bezier(.16,1,.3,1)" },
+      { ...rest, opacity: 0.35, offset: 0.66, easing: "linear" },
+      { ...rest, opacity: 0.35, offset: 0.78, easing: "cubic-bezier(.6,0,.25,1)" },
+      { ...CLOSED, opacity: 0, offset: 1 },
+    ],
+    { duration: 920 },
+    done,
+  );
+}
 
-// Text resolves from flickering 0s and 1s, top to bottom. Characters keep their
-// real width while hidden, so the layout never reflows during the effect.
-function decode(root, spread = 1100, jitter = 320) {
+// Text resolves from a field of tiny 0s and 1s, top to bottom. The digits are
+// painted on a canvas in one fixed size and grid; the real glyphs stay in place
+// (just transparent), so the layout never reflows during the effect.
+const CELL_W = 6;
+const CELL_H = 9;
+let accentColor;
+function decode(root, spread = 1150, jitter = 300) {
   if (reduceMotion.matches) return;
   root._decode?.();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -66,7 +106,7 @@ function decode(root, spread = 1100, jitter = 320) {
   });
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
-  const bits = [];
+  const chars = [];
   const restore = [];
   for (const node of nodes) {
     const wrapper = document.createElement("span");
@@ -76,24 +116,74 @@ function decode(root, spread = 1100, jitter = 320) {
         wrapper.append(ch);
         continue;
       }
-      const bit = document.createElement("span");
-      bit.className = "bit";
-      bit.textContent = ch;
-      bit.dataset.b = Math.random() < 0.5 ? "0" : "1";
-      wrapper.append(bit);
-      bits.push(bit);
+      const span = document.createElement("span");
+      span.className = "bit";
+      span.textContent = ch;
+      wrapper.append(span);
+      chars.push(span);
     }
     node.replaceWith(wrapper);
     restore.push([wrapper, node]);
   }
-  if (!bits.length) return;
-  const times = bits.map((_, i) => (i / bits.length) * spread + Math.random() * jitter);
-  let remaining = bits.length;
+  if (!chars.length) return;
+
+  accentColor ??= getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const darkColor = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  const box = root.getBoundingClientRect();
+  const anchor = chars[0];
+  const anchorTop = anchor.getBoundingClientRect().top - box.top;
+  const width = root.clientWidth;
+  const height = root.scrollHeight + 40;
+
+  // Lay one shared grid over the text: a cell is drawn while the glyph under it is hidden
+  const cx = [];
+  const cy = [];
+  const owner = [];
+  const digit = [];
+  const phase = [];
+  const dark = [];
+  chars.forEach((span, i) => {
+    const r = span.getBoundingClientRect();
+    const left = r.left - box.left;
+    const right = r.right - box.left;
+    const top = r.top - box.top + 2;
+    const bottom = r.bottom - box.top - 2;
+    const onButton = !!span.closest(".btn");
+    for (let gx = Math.ceil(left / CELL_W - 0.5); (gx + 0.5) * CELL_W < right; gx++) {
+      for (let gy = Math.ceil(top / CELL_H - 0.5); (gy + 0.5) * CELL_H < bottom; gy++) {
+        cx.push((gx + 0.5) * CELL_W);
+        cy.push((gy + 0.5) * CELL_H);
+        owner.push(i);
+        digit.push(Math.random() < 0.5 ? 0 : 1);
+        phase.push(Math.random() * Math.PI * 2);
+        dark.push(onButton);
+      }
+    }
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "bits";
+  canvas.setAttribute("aria-hidden", "true");
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.ceil(width * dpr);
+  canvas.height = Math.ceil(height * dpr);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  root.append(canvas);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.font = '500 8px "JetBrains Mono", monospace';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const times = chars.map((_, i) => (i / chars.length) * spread + Math.random() * jitter);
+  const shown = new Uint8Array(chars.length);
+  let remaining = chars.length;
   let raf;
-  let lastFlip = 0;
   const start = performance.now();
   const finish = () => {
     cancelAnimationFrame(raf);
+    canvas.remove();
     for (const [wrapper, node] of restore) if (wrapper.isConnected) wrapper.replaceWith(node);
     if (root._decode !== finish) return;
     root.removeAttribute("aria-busy");
@@ -101,23 +191,40 @@ function decode(root, spread = 1100, jitter = 320) {
   };
   root._decode = finish;
   root.setAttribute("aria-busy", "true");
+
   const frame = (now) => {
     const t = now - start;
-    const flip = now - lastFlip > 70;
-    if (flip) lastFlip = now;
-    for (let i = 0; i < bits.length; i++) {
-      const bit = bits[i];
-      if (!bit) continue;
-      if (t >= times[i]) {
-        bit.className = "bit done";
-        bits[i] = null;
+    // Follow the text if the panel's padding is still opening
+    const shift = anchor.getBoundingClientRect().top - root.getBoundingClientRect().top - anchorTop;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.translate(0, shift);
+    const fadeIn = Math.min(1, t / 220);
+    let fill = "";
+    for (let k = 0; k < owner.length; k++) {
+      const left = times[owner[k]] - t;
+      if (left <= -40) continue;
+      if (Math.random() < 0.025) digit[k] ^= 1;
+      const fadeOut = Math.max(0, Math.min(1, (left + 40) / 260));
+      const alpha = fadeIn * fadeOut * (0.5 + 0.35 * Math.sin(t * 0.009 + phase[k]));
+      if (alpha < 0.02) continue;
+      const color = dark[k] ? darkColor : accentColor;
+      if (color !== fill) {
+        ctx.fillStyle = color;
+        fill = color;
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillText(digit[k] ? "1" : "0", cx[k], cy[k]);
+    }
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < chars.length; i++) {
+      if (!shown[i] && t >= times[i] - 90) {
+        chars[i].className = "bit done";
+        shown[i] = 1;
         remaining--;
-      } else if (flip) {
-        bit.dataset.b = Math.random() < 0.5 ? "0" : "1";
       }
     }
-    // Let the last characters finish fading in before restoring plain text
-    if (remaining <= 0) setTimeout(finish, 260);
+    if (remaining <= 0 && t > spread + jitter + 260) finish();
     else raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
@@ -139,7 +246,7 @@ function showService(service, instant = false) {
   if (!nextPanel) {
     if (!prevPanel) return;
     prevPanel._decode?.();
-    animateHeight(prevPanel, prevPanel.offsetHeight, 0, () => {
+    closePanel(prevPanel, () => {
       prevPanel.hidden = true;
     });
     return;
@@ -155,7 +262,7 @@ function showService(service, instant = false) {
     prevPanel._decode?.();
     if (phone.matches) {
       // Stacked: fold the other panel away instead of removing it in one frame
-      animateHeight(prevPanel, prevPanel.offsetHeight, 0, () => {
+      animateBox(prevPanel, [openBox(prevPanel), CLOSED], { duration: 460, easing: EASE_DRAWER }, () => {
         prevPanel.hidden = true;
       });
     } else {
@@ -167,7 +274,8 @@ function showService(service, instant = false) {
     }
   }
   nextPanel.hidden = false;
-  animateHeight(nextPanel, from, nextPanel.offsetHeight);
+  if (from) animateHeight(nextPanel, from, nextPanel.offsetHeight);
+  else openPanel(nextPanel);
   decode(nextPanel);
 
   // Steer the tapped card frame by frame: it stays put, or glides to the top

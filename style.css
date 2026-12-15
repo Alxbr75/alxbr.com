@@ -267,10 +267,14 @@ dialog[open]::backdrop{background:rgb(0 0 0 / .72);backdrop-filter:blur(3px)}
  @keyframes fade{from{opacity:0}to{opacity:1}}
 }
 
-/* Card panels decode from binary: real glyphs keep their width (no reflow), a 0/1 sits on top */
-.bit{position:relative;color:transparent;transition:color 240ms ease}
-.bit::after{content:attr(data-b);content:attr(data-b) / "";position:absolute;inset:0 auto auto 0;
- font-family:var(--mono);font-weight:400;color:var(--accent);opacity:.6;pointer-events:none}
-.btn .bit::after{color:var(--bg)}
+/* Card panels decode from binary: glyphs stay in place (transparent) under a canvas of tiny digits */
+.panel,.option{position:relative}
+canvas.bits{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+.bit{color:transparent;transition:color 320ms ease}
 .bit.done{color:inherit}
-.bit.done::after{content:none}
+
+/* Spacing around panels lives on the panel itself, so it can animate with it */
+.services{row-gap:0}
+.panel{margin-top:20px}
+@media(max-width:1120px){.panel{margin-top:16px}}
+@media(max-width:700px){.panel,.coaching{margin-top:12px}}
