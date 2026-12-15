@@ -24,7 +24,8 @@ const current = () => document.querySelector(".panel:not([hidden]) .option:not([
 function updateLinks() {
   const option = current();
   const query = option ? "?service=" + option.id : "";
-  history.replaceState(null, "", location.pathname + query);
+  // Carry the open card across the language switch only; the address bar stays
+  // clean, so a reload or a fresh visit always starts with the cards closed
   for (const link of languages) link.search = query;
 }
 const phone = matchMedia("(max-width: 700px)");
@@ -339,6 +340,7 @@ for (const button of choices) {
   });
 }
 const requested = new URLSearchParams(location.search).get("service");
+if (location.search) history.replaceState(null, "", location.pathname + location.hash);
 const initial = choices.find((button) => controlled(button).id === requested);
 if (initial) {
   choose(initial);
