@@ -309,3 +309,11 @@ canvas.bits{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
  @keyframes nudge{0%,100%{translate:0 0}20%{translate:0 4px}38%{translate:0 0}56%{translate:0 3px}74%{translate:0 0}}
 }
 @media(max-width:700px){.more{padding-top:12px}.more-icon{width:32px;height:32px}}
+
+/* Footer: a quiet typographic sign-off; the brand lives only in the header */
+.to-top{display:inline-flex;align-items:center;gap:8px;padding:12px 0;font:500 .8125rem/1.2 var(--mono);color:var(--muted)}
+.to-top .ico{width:16px;height:16px;transition:translate 200ms var(--ease-out)}
+.to-top:hover{color:var(--accent)}
+.to-top:hover .ico{translate:0 -2px}
+footer{gap:16px}footer>span,.to-top{white-space:nowrap}
+@media(max-width:700px){.to-top{font-size:.75rem}footer .loc{display:none}}
