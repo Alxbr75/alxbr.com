@@ -27,32 +27,205 @@ function updateLinks() {
   history.replaceState(null, "", location.pathname + query);
   for (const link of languages) link.search = query;
 }
-function showService(service, instant = false) {
-  for (const button of services) {
-    const open = button === service;
-    button.setAttribute("aria-expanded", String(open));
-    controlled(button).hidden = !open;
+const phone = matchMedia("(max-width: 700px)");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const EASE_DRAWER = "cubic-bezier(.32,.72,0,1)";
+
+// Animate an element between two heights, so nothing below it jumps
+function animateHeight(el, from, to, done) {
+  el._anim?.cancel();
+  if (reduceMotion.matches || Math.abs(from - to) < 1) {
+    el.style.overflow = "";
+    done?.();
+    return;
   }
-  if (service) {
-    service.scrollIntoView({ block: "start", behavior: instant ? "instant" : "auto" });
-  }
+  el.style.overflow = "hidden";
+  const anim = el.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+    duration: 460,
+    easing: EASE_DRAWER,
+  });
+  el._anim = anim;
+  anim.onfinish = () => {
+    if (el._anim !== anim) return;
+    el._anim = null;
+    el.style.overflow = "";
+    done?.();
+  };
 }
-function choose(button) {
+
+// Text resolves from flickering 0s and 1s, top to bottom. Characters keep their
+// real width while hidden, so the layout never reflows during the effect.
+function decode(root, spread = 1100, jitter = 320) {
+  if (reduceMotion.matches) return;
+  root._decode?.();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      !node.nodeValue.trim() || node.parentElement.closest("[hidden], svg, .decoding")
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT,
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  const bits = [];
+  const restore = [];
+  for (const node of nodes) {
+    const wrapper = document.createElement("span");
+    wrapper.className = "decoding";
+    for (const ch of node.nodeValue) {
+      if (/\s/.test(ch)) {
+        wrapper.append(ch);
+        continue;
+      }
+      const bit = document.createElement("span");
+      bit.className = "bit";
+      bit.textContent = ch;
+      bit.dataset.b = Math.random() < 0.5 ? "0" : "1";
+      wrapper.append(bit);
+      bits.push(bit);
+    }
+    node.replaceWith(wrapper);
+    restore.push([wrapper, node]);
+  }
+  if (!bits.length) return;
+  const times = bits.map((_, i) => (i / bits.length) * spread + Math.random() * jitter);
+  let remaining = bits.length;
+  let raf;
+  let lastFlip = 0;
+  const start = performance.now();
+  const finish = () => {
+    cancelAnimationFrame(raf);
+    for (const [wrapper, node] of restore) if (wrapper.isConnected) wrapper.replaceWith(node);
+    if (root._decode !== finish) return;
+    root.removeAttribute("aria-busy");
+    root._decode = null;
+  };
+  root._decode = finish;
+  root.setAttribute("aria-busy", "true");
+  const frame = (now) => {
+    const t = now - start;
+    const flip = now - lastFlip > 70;
+    if (flip) lastFlip = now;
+    for (let i = 0; i < bits.length; i++) {
+      const bit = bits[i];
+      if (!bit) continue;
+      if (t >= times[i]) {
+        bit.className = "bit done";
+        bits[i] = null;
+        remaining--;
+      } else if (flip) {
+        bit.dataset.b = Math.random() < 0.5 ? "0" : "1";
+      }
+    }
+    // Let the last characters finish fading in before restoring plain text
+    if (remaining <= 0) setTimeout(finish, 260);
+    else raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+}
+
+function showService(service, instant = false) {
+  const previous = services.find((button) => button.getAttribute("aria-expanded") === "true");
+  const prevPanel = previous && controlled(previous);
+  const nextPanel = service && controlled(service);
+  for (const button of services) button.setAttribute("aria-expanded", String(button === service));
+
+  if (instant) {
+    for (const button of services) controlled(button).hidden = button !== service;
+    service?.scrollIntoView({ block: "start", behavior: "instant" });
+    return;
+  }
+
+  // Closing the open card
+  if (!nextPanel) {
+    if (!prevPanel) return;
+    prevPanel._decode?.();
+    animateHeight(prevPanel, prevPanel.offsetHeight, 0, () => {
+      prevPanel.hidden = true;
+    });
+    return;
+  }
+
+  // Hold the page height while panels swap, so the browser never clamps the scroll
+  const main = document.querySelector("main");
+  main.style.minHeight = `${main.offsetHeight}px`;
+
+  const before = service.getBoundingClientRect().top;
+  let from = 0;
+  if (prevPanel) {
+    prevPanel._decode?.();
+    if (phone.matches) {
+      // Stacked: fold the other panel away instead of removing it in one frame
+      animateHeight(prevPanel, prevPanel.offsetHeight, 0, () => {
+        prevPanel.hidden = true;
+      });
+    } else {
+      // Side by side, both panels share one slot: morph from the old height
+      prevPanel._anim?.cancel();
+      from = prevPanel.offsetHeight;
+      prevPanel.hidden = true;
+      prevPanel.style.overflow = "";
+    }
+  }
+  nextPanel.hidden = false;
+  animateHeight(nextPanel, from, nextPanel.offsetHeight);
+  decode(nextPanel);
+
+  // Steer the tapped card frame by frame: it stays put, or glides to the top
+  // when its panel would otherwise open out of sight. No jumps either way.
+  const target = before < 0 || before > innerHeight * 0.45 ? 16 : before;
+  glide(service, before, target, () => {
+    main.style.minHeight = "";
+  });
+}
+
+let gliding = 0;
+function glide(el, from, to, done) {
+  const id = ++gliding;
+  const root = document.documentElement;
+  root.style.overflowAnchor = "none";
+  const duration = reduceMotion.matches ? 0 : 520;
+  const start = performance.now();
+  const step = (now) => {
+    if (id !== gliding) return;
+    const t = duration ? Math.min((now - start) / duration, 1) : 1;
+    const eased = 1 - Math.pow(1 - t, 4);
+    const desired = from + (to - from) * eased;
+    const delta = el.getBoundingClientRect().top - desired;
+    if (Math.abs(delta) > 0.5) window.scrollTo({ top: scrollY + delta, behavior: "instant" });
+    if (t < 1) requestAnimationFrame(step);
+    else {
+      root.style.overflowAnchor = "";
+      done?.();
+    }
+  };
+  step(start);
+}
+function choose(button, animate = false) {
+  const panel = button.closest(".panel");
+  const from = panel.offsetHeight;
+  let shown;
   for (const choice of button.parentElement.querySelectorAll("[data-choose]")) {
     choice.setAttribute("aria-pressed", String(choice === button));
-    controlled(choice).hidden = choice !== button;
+    const option = controlled(choice);
+    if (choice === button && option.hidden) shown = option;
+    if (choice !== button) option._decode?.();
+    option.hidden = choice !== button;
+  }
+  if (animate && shown && !panel.hidden) {
+    animateHeight(panel, from, panel.offsetHeight);
+    decode(shown, 650, 220);
   }
 }
 for (const button of services) {
   button.addEventListener("click", () => {
-    showService(controlled(button).hidden ? button : null);
+    showService(button.getAttribute("aria-expanded") === "true" ? null : button);
     updateLinks();
   });
 }
 const choices = [...document.querySelectorAll("[data-choose]")];
 for (const button of choices) {
   button.addEventListener("click", () => {
-    choose(button);
+    choose(button, true);
     updateLinks();
   });
 }
@@ -468,8 +641,6 @@ renderTopicUI();
 // ═══════════════════════════════════════════
 // Polish: drag-to-close sheets (Vaul pattern) and toast (Sonner pattern)
 // ═══════════════════════════════════════════
-const phone = matchMedia("(max-width: 700px)");
-
 function closeSheet(dialog) {
   dialog.style.transition = "";
   dialog.style.transform = "translateY(100%)";
