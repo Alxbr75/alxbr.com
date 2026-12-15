@@ -746,6 +746,43 @@ document.querySelectorAll("dialog").forEach((dialog) => {
   });
 });
 
+// FAQ answers unfold and fold with the same easing as the service panels,
+// instead of the native <details> snapping open or shut
+for (const details of document.querySelectorAll("dialog details")) {
+  const summary = details.querySelector("summary");
+  const answer = details.querySelector("p");
+  summary.addEventListener("click", (e) => {
+    if (reduceMotion.matches) return;
+    e.preventDefault();
+    const from = details.offsetHeight;
+    const closed = summary.offsetHeight + parseFloat(getComputedStyle(details).borderBottomWidth);
+    const opening = !details.open || details.classList.contains("closing");
+    details._fade?.cancel();
+    if (opening) {
+      details.classList.remove("closing");
+      details.open = true;
+      details._anim?.cancel();
+      const to = details.offsetHeight;
+      animateBox(details, [{ height: `${from}px` }, { height: `${to}px` }], { duration: 460, easing: EASE_DRAWER });
+      answer?.animate(
+        [
+          { opacity: 0, transform: "translateY(-6px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 420, delay: 60, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" },
+      );
+    } else {
+      details.classList.add("closing");
+      details._fade = answer?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" });
+      animateBox(details, [{ height: `${from}px` }, { height: `${closed}px` }], { duration: 380, easing: EASE_DRAWER }, () => {
+        details.open = false;
+        details.classList.remove("closing");
+        details._fade?.cancel();
+      });
+    }
+  });
+}
+
 const copy = document.querySelector("#copy");
 let timer;
 copy.addEventListener("click", async () => {
