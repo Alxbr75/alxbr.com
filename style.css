@@ -215,3 +215,134 @@ button,a,summary{transition:background-color 160ms ease,color 160ms ease,border-
  @keyframes reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+/* ── Polish: motion, sheets, toast (patterns from Vaul / Sonner, no dependencies) ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+:focus-visible{outline-color:var(--accent)}
+.btn,.service,.choices button,.quick-chip,.close,#copy{transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,transform 160ms var(--ease-out)}
+.btn:active,.quick-chip:active,.close:active,#copy:active{transform:scale(.97)}
+.service:active{transform:scale(.99)}
+.service[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--line),0 0 0 3px rgb(255 179 44 / .14)}
+.coaching .service[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--line)}
+
+/* Dialogs: fade + lift on desktop, bottom sheet on phones */
+dialog{opacity:0;transform:translateY(12px) scale(.98);
+ transition:opacity 200ms var(--ease-out),transform 260ms var(--ease-drawer),overlay 260ms allow-discrete,display 260ms allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}}
+dialog::backdrop{background:rgb(0 0 0 / 0);backdrop-filter:blur(0);transition:background-color 260ms ease,backdrop-filter 260ms ease,overlay 260ms allow-discrete,display 260ms allow-discrete}
+dialog[open]::backdrop{background:rgb(0 0 0 / .72);backdrop-filter:blur(3px)}
+@starting-style{dialog[open]::backdrop{background:rgb(0 0 0 / 0);backdrop-filter:blur(0)}}
+.grip{display:none}
+@media(max-width:700px){
+ dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;border-bottom:0;max-height:92dvh;
+  opacity:1;transform:translateY(100%);padding-bottom:env(safe-area-inset-bottom)}
+ dialog[open]{transform:none}
+ @starting-style{dialog[open]{opacity:1;transform:translateY(100%)}}
+ .grip{display:block;position:sticky;top:0;z-index:1;height:28px;margin-bottom:-28px;touch-action:none;cursor:grab}
+ .grip:before{content:"";display:block;width:40px;height:4px;margin:10px auto 0;border-radius:4px;background:var(--line)}
+ .sheet{padding-top:36px}
+ .close{top:20px}
+}
+
+/* Toast */
+.toaster{position:fixed;inset:auto 0 24px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:0;border:0;background:none;overflow:visible;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);
+ font:500 .875rem/1.3 system-ui,sans-serif;box-shadow:0 10px 30px rgb(0 0 0 / .45);
+ transition:opacity 220ms var(--ease-out),transform 320ms var(--ease-drawer)}
+.toast .ico{color:#2f7d32}
+@starting-style{.toast{opacity:0;transform:translateY(16px) scale(.96)}}
+.toast.leaving{opacity:0;transform:translateY(8px) scale(.96)}
+
+/* The one standout moment: the hero settles in */
+@media(prefers-reduced-motion:no-preference){
+ .hero:before{animation:settle 1.6s var(--ease-out) both}
+ .eyebrow,h1{animation:rise 700ms var(--ease-out) both}
+ h1{animation-delay:90ms}
+ h1 span{display:inline-block;animation:rise 700ms 200ms var(--ease-out) both}
+ .services{animation:fade 600ms 320ms ease-out both}
+ nav.open{animation:reveal 200ms var(--ease-out)}
+ @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+ @keyframes settle{from{opacity:.4;scale:1.04}to{opacity:1;scale:1}}
+ @keyframes fade{from{opacity:0}to{opacity:1}}
+}
+
+/* Card panels decode from binary: glyphs stay in place (transparent) under a canvas of tiny digits */
+.panel,.option{position:relative}
+canvas.bits{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+.bit{color:transparent;transition:color 320ms ease}
+.bit.done{color:inherit}
+
+/* Spacing around panels lives on the panel itself, so it can animate with it */
+.services{row-gap:0}
+.panel{margin-top:20px}
+@media(max-width:1120px){.panel{margin-top:16px}}
+@media(max-width:700px){.panel,.coaching{margin-top:12px}}
+
+/* Card affordance: an explicit action row, a notch tying the open card to its panel,
+   and a one-time nudge of the arrows after the hero settles */
+.service{position:relative}
+.more{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding-top:14px;border-top:1px solid var(--more-line);color:var(--more)}
+.web{--more:var(--bg);--more-line:rgb(10 10 9 / .2);--more-fill:var(--bg);--more-on:var(--accent)}
+.coaching{--more:var(--accent);--more-line:var(--border);--more-fill:var(--accent);--more-on:var(--bg)}
+.more-label{font:600 .75rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.when-open,.service[aria-expanded=true] .when-closed{display:none}
+.service[aria-expanded=true] .when-open{display:inline}
+.more-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;
+ box-shadow:inset 0 0 0 1px var(--more-line);transition:background-color 180ms ease,color 180ms ease,box-shadow 180ms ease}
+.more-icon .ico{transition:transform 320ms var(--ease-drawer),translate 200ms var(--ease-out)}
+.service[aria-expanded=true] .more-icon .ico{transform:rotate(180deg)}
+@media(hover:hover){
+ .service:hover .more-icon{background:var(--more-fill);color:var(--more-on);box-shadow:none}
+ .service[aria-expanded=false]:hover .more-icon .ico{translate:0 2px}
+}
+.service:focus-visible .more-icon{background:var(--more-fill);color:var(--more-on);box-shadow:none}
+.service::after{content:"";position:absolute;left:50%;bottom:-8px;width:16px;height:16px;border-radius:0 0 4px 0;
+ background:inherit;transform:translateX(-50%) rotate(45deg) scale(.4);opacity:0;pointer-events:none;
+ transition:opacity 200ms ease,transform 320ms var(--ease-drawer)}
+.coaching .service::after{box-shadow:inset -1px -1px 0 var(--line)}
+.service[aria-expanded=true]::after{opacity:1;transform:translateX(-50%) rotate(45deg) scale(1)}
+@media(prefers-reduced-motion:no-preference){
+ .more-icon{animation:nudge 1100ms 1400ms ease-in-out both}
+ .coaching .more-icon{animation-delay:1550ms}
+ @keyframes nudge{0%,100%{translate:0 0}20%{translate:0 4px}38%{translate:0 0}56%{translate:0 3px}74%{translate:0 0}}
+}
+@media(max-width:700px){.more{padding-top:12px}.more-icon{width:32px;height:32px}}
+
+/* Footer: a quiet typographic sign-off; the brand lives only in the header */
+.to-top{display:inline-flex;align-items:center;gap:8px;padding:12px 0;font:500 .8125rem/1.2 var(--mono);color:var(--muted)}
+.to-top .ico{width:16px;height:16px;transition:translate 200ms var(--ease-out)}
+.to-top:hover{color:var(--accent)}
+.to-top:hover .ico{translate:0 -2px}
+footer{gap:16px}footer>span,.to-top{white-space:nowrap}
+@media(max-width:700px){.to-top{font-size:.75rem}footer .loc{display:none}}
+
+/* Sticky glass header: full-bleed bar, content still aligned to the page grid */
+header.wrap{
+ --gutter:calc((100% - min(87%,1200px)) / 2);--navpos:.45;
+ position:sticky;top:0;z-index:10;width:auto;margin:0;padding-inline:var(--gutter);border-bottom:0;
+ background:linear-gradient(var(--border),var(--border)) bottom / 100% 1px no-repeat content-box,rgb(10 10 9 / 0);
+ transition:background-color 260ms ease,box-shadow 260ms ease,-webkit-backdrop-filter 260ms ease,backdrop-filter 260ms ease
+}
+header.wrap.scrolled{
+ background-color:rgb(10 10 9 / .58);box-shadow:0 1px 0 rgb(246 242 233 / .07),0 12px 32px -18px rgb(0 0 0 / .8);
+ -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.wrap.scrolled{background-color:rgb(10 10 9 / .94)}}
+@media(prefers-reduced-transparency:reduce){header.wrap.scrolled{background-color:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+nav{left:calc(var(--gutter) + (100% - 2 * var(--gutter)) * var(--navpos))}
+@media(max-width:1120px){header.wrap{--gutter:5.5%;--navpos:.42}}
+@media(max-width:940px){header.wrap{--navpos:.40}}
+@media(max-width:850px){nav.open{left:var(--gutter);right:var(--gutter);top:calc(100% + 8px);box-shadow:0 16px 40px -12px rgb(0 0 0 / .7)}}
+:root{scroll-padding-top:96px}
+
+/* Lenis (smooth wheel scrolling), from its recommended stylesheet */
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto!important}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-smooth iframe{pointer-events:none}
+
+/* FAQ: the plus turns back as soon as an answer starts folding */
+details.closing .ico{transform:none}
